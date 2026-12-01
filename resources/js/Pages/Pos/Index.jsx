@@ -689,6 +689,22 @@ const handleProsesBayarFinal = async () => {
         }
     }, [props.flash]);
 
+    const currentOutletKey = useMemo(() => {
+    const urlOutletId =
+        typeof window !== 'undefined'
+            ? new URLSearchParams(window.location.search).get('outlet_id')
+            : null;
+
+    return (
+        props.outlet_id ??
+        urlOutletId ??
+        outletSlug ??
+        auth?.user?.outlet_id ??
+        outlet_name ??
+        'default'
+    );
+    }, [props.outlet_id, outletSlug, auth?.user?.outlet_id, outlet_name]);
+
     return (
         <div className="bg-[#f4f6f9] h-screen w-screen flex flex-col font-sans overflow-hidden select-none text-gray-700">
             <Head title={`Kasa POS - ${outlet_name || 'Outlet'}`} />
@@ -872,7 +888,7 @@ const handleProsesBayarFinal = async () => {
                         <div className="text-xs font-bold tracking-wider opacity-90">{new Date().toLocaleDateString('id-ID', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })}</div>
                     </header>
                     <div className="flex-1 flex overflow-hidden w-full h-full">
-                        {activeMenu === 'kasir' && (<KasirPosView  promos={promos} selectedPromo={selectedPromo} setSelectedPromo={setSelectedPromo} filteredProducts={filteredProducts} allProducts={displayProducts} searchQuery={searchQuery} setSearchQuery={setSearchQuery} addToCart={addToCart} cart={cart} setCart={setCart} savedBills={savedBills} setSavedBills={setSavedBills} customerName={customerName} setCustomerName={setCustomerName} isCheckoutView={isCheckoutView} setIsCheckoutView={setIsCheckoutView} selectedPayment={selectedPayment} setSelectedPayment={setSelectedPayment} inputUangDiterima={inputUangDiterima} setInputUangDiterima={setInputUangDiterima} subtotal={subtotal} nilaiDiskon={nilaiDiskon} totalSetelahDiskon={totalSetelahDiskon} sisaTagihan={sisaTagihan} uangKembalian={uangKembalian} handleProsesBayarFinal={handleProsesBayarFinal} formatRupiah={formatRupiah} isSidebarOpen={isSidebarOpen} />)}
+                        {activeMenu === 'kasir' && (<KasirPosView  promos={promos} selectedPromo={selectedPromo} setSelectedPromo={setSelectedPromo} filteredProducts={filteredProducts} allProducts={displayProducts} searchQuery={searchQuery} setSearchQuery={setSearchQuery} addToCart={addToCart} cart={cart} setCart={setCart} outlet_name={outlet_name} outletKey={currentOutletKey} savedBills={savedBills} setSavedBills={setSavedBills} customerName={customerName} setCustomerName={setCustomerName} isCheckoutView={isCheckoutView} setIsCheckoutView={setIsCheckoutView} selectedPayment={selectedPayment} setSelectedPayment={setSelectedPayment} inputUangDiterima={inputUangDiterima} setInputUangDiterima={setInputUangDiterima} subtotal={subtotal} nilaiDiskon={nilaiDiskon} totalSetelahDiskon={totalSetelahDiskon} sisaTagihan={sisaTagihan} uangKembalian={uangKembalian} handleProsesBayarFinal={handleProsesBayarFinal} formatRupiah={formatRupiah} isSidebarOpen={isSidebarOpen} />)}
                         {/* ... (Menu lainnya tetap sama) */}
                         {activeMenu === 'penjualan' && (<DataPenjualan salesHistory={salesHistory} formatRupiah={formatRupiah} onPrint={handlePrintHistory} onVoid={handleVoid} />)}
                         {activeMenu === 'laporan-ringkasan' && (<RingkasanPenjualan salesHistory={salesHistory} formatRupiah={formatRupiah} />)}
@@ -949,7 +965,12 @@ const handleProsesBayarFinal = async () => {
                                             }}
                                         />
                                     )}
-                        {activeMenu === 'pengaturan-amount' && (<PengaturanAmountView formatRupiah={formatRupiah} />)}
+                        {activeMenu === 'pengaturan-amount' && (
+                            <PengaturanAmountView
+                                formatRupiah={formatRupiah}
+                                outletKey={currentOutletKey}
+                            />
+                        )}
                     </div>
                 </div>
             </div>

@@ -1,6 +1,14 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 
-const STORAGE_KEY = 'pos_payment_settings';
+export const getPaymentStorageKey = (outletKey) => {
+    const clean =
+        outletKey !== null &&
+        outletKey !== undefined &&
+        String(outletKey).trim() !== ''
+            ? String(outletKey).trim()
+            : 'default';
+    return `pos_payment_settings_${clean}`;
+};
 
 const DEFAULT_SETTINGS = {
     cashPresets: [10000, 20000, 50000, 100000],
@@ -20,7 +28,12 @@ const formatRibuan = (val) => {
     return digits.replace(/\B(?=(\d{3})+(?!\d))/g, '.');
 };
 
-export default function PengaturanAmountView({ formatRupiah }) {
+export default function PengaturanAmountView({ formatRupiah, outletKey }) {
+    const storageKey = useMemo(
+        () => getPaymentStorageKey(outletKey),
+        [outletKey]
+    );
+
     const [cashPresets, setCashPresets] = useState(DEFAULT_SETTINGS.cashPresets);
     const [newNominalInput, setNewNominalInput] = useState('');
 
@@ -33,17 +46,23 @@ export default function PengaturanAmountView({ formatRupiah }) {
 
     useEffect(() => {
         try {
-            const raw = localStorage.getItem(STORAGE_KEY);
-            if (!raw) return;
+            const raw = localStorage.getItem(storageKey);
+            if (!raw) {
+                setCashPresets(DEFAULT_SETTINGS.cashPresets);
+                setAccountsByMethod(DEFAULT_SETTINGS.accountsByMethod);
+                return;
+            }
             const parsed = JSON.parse(raw);
 
             if (Array.isArray(parsed.cashPresets) && parsed.cashPresets.length > 0) {
                 const cleaned = parsed.cashPresets
                     .map((n) => Number(n))
                     .filter((n) => n > 0);
-                if (cleaned.length > 0) {
-                    setCashPresets(cleaned);
-                }
+                setCashPresets(
+                    cleaned.length > 0 ? cleaned : DEFAULT_SETTINGS.cashPresets
+                );
+            } else {
+                setCashPresets(DEFAULT_SETTINGS.cashPresets);
             }
 
             if (parsed.accountsByMethod && typeof parsed.accountsByMethod === 'object') {
@@ -51,11 +70,13 @@ export default function PengaturanAmountView({ formatRupiah }) {
                     ...DEFAULT_SETTINGS.accountsByMethod,
                     ...parsed.accountsByMethod,
                 });
+            } else {
+                setAccountsByMethod(DEFAULT_SETTINGS.accountsByMethod);
             }
         } catch (err) {
-            console.error('Gagal membaca pos_payment_settings:', err);
+            console.error('Gagal membaca pengaturan pembayaran outlet:', err);
         }
-    }, []);
+    }, [storageKey]);
 
     const handleAddNominal = (e) => {
         e.preventDefault();
@@ -104,7 +125,7 @@ export default function PengaturanAmountView({ formatRupiah }) {
                 cashPresets.length > 0 ? cashPresets : DEFAULT_SETTINGS.cashPresets,
             accountsByMethod,
         };
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+        localStorage.setItem(storageKey, JSON.stringify(payload));
         setSavedToast(true);
         setTimeout(() => setSavedToast(false), 2500);
     };
@@ -112,7 +133,7 @@ export default function PengaturanAmountView({ formatRupiah }) {
     const handleResetDefault = () => {
         setCashPresets(DEFAULT_SETTINGS.cashPresets);
         setAccountsByMethod(DEFAULT_SETTINGS.accountsByMethod);
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(DEFAULT_SETTINGS));
+        localStorage.setItem(storageKey, JSON.stringify(DEFAULT_SETTINGS));
         setSavedToast(true);
         setTimeout(() => setSavedToast(false), 2500);
     };

@@ -15,6 +15,7 @@ export default function KasirPosView({
     cart,
     setCart,
     outlet_name,
+    outletKey = 'default',
     savedBills,
     setSavedBills,
     customerName,
@@ -538,6 +539,16 @@ const [paymentCategory, setPaymentCategory] = useState(
 );
 const [selectedAccount, setSelectedAccount] = useState('');
 
+const paymentStorageKey = React.useMemo(() => {
+    const clean =
+        outletKey !== null &&
+        outletKey !== undefined &&
+        String(outletKey).trim() !== ''
+            ? String(outletKey).trim()
+            : 'default';
+    return `pos_payment_settings_${clean}`;
+}, [outletKey]);
+
 const paymentSettings = React.useMemo(() => {
     const defaultConfig = {
         cashPresets: [10000, 20000, 50000, 100000],
@@ -552,7 +563,7 @@ const paymentSettings = React.useMemo(() => {
     };
 
     try {
-        const raw = localStorage.getItem('pos_payment_settings');
+        const raw = localStorage.getItem(paymentStorageKey);
         if (!raw) return defaultConfig;
         const parsed = JSON.parse(raw);
 
@@ -569,7 +580,7 @@ const paymentSettings = React.useMemo(() => {
     } catch {
         return defaultConfig;
     }
-}, [isCheckoutView]);
+}, [isCheckoutView, paymentStorageKey]);
 
 useEffect(() => {
     if (!isCheckoutView) return;
@@ -1038,9 +1049,6 @@ const handleSelectNonCashMethod = (method) => {
             {/* =========================================================================
                 AREA KANAN: BOX PEMBAYARAN UTAMA
                ========================================================================= */}
-            {/* =========================================================================
-    AREA KANAN: LIST KERANJANG BELANJA & TOMBOL LANJUTKAN PEMBAYARAN
-   ========================================================================= */}
 <div className="w-96 bg-white border-l border-gray-200 h-full flex flex-col flex-shrink-0 shadow-xl z-10">
     {/* BOX TOMBOL TOGGLE DAFTAR BELANJA */}
     <div className="p-3 border-b border-gray-200 bg-gray-50 flex flex-col flex-shrink-0">
