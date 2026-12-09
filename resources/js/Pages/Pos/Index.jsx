@@ -126,10 +126,49 @@ export default function Index({
 );
 
             const shiftResponse = await fetch(route('pos.riwayat-shift'));
-            const shiftData = await shiftResponse.json();
-            setSessionHistory(shiftData.map((shift) => ({
-                id: shift.id, waktu_buka: shift.opened_at, waktu_tutup: shift.closed_at, saldo_awal: shift.starting_cash, saldo_akhir: shift.physical_cash, selisih: shift.discrepancy, status: shift.status, nama_kasir: shift.user?.name || 'Kasir', created_at: shift.created_at, total_transaksi: shift.transactions?.length || 0, omset: Number(shift.system_cash || 0) + Number(shift.starting_cash || 0),
-            })));
+const shiftData = await shiftResponse.json();
+const shiftList = Array.isArray(shiftData)
+    ? shiftData
+    : Array.isArray(shiftData?.data)
+    ? shiftData.data
+    : [];
+
+setSessionHistory(
+    shiftList.map((shift) => ({
+        id: shift.id,
+        kasir: shift.kasir || shift.user?.name || shift.nama_kasir || 'Kasir',
+        nama_kasir: shift.kasir || shift.user?.name || shift.nama_kasir || 'Kasir',
+        opened_at: shift.opened_at || shift.waktu_buka,
+        closed_at: shift.closed_at || shift.waktu_tutup,
+        waktu_buka: shift.opened_at || shift.waktu_buka,
+        waktu_tutup: shift.closed_at || shift.waktu_tutup,
+        starting_cash: shift.starting_cash ?? shift.saldo_awal ?? 0,
+        saldo_awal: shift.starting_cash ?? shift.saldo_awal ?? 0,
+        physical_cash: shift.physical_cash ?? shift.saldo_akhir ?? 0,
+        saldo_akhir: shift.physical_cash ?? shift.saldo_akhir ?? 0,
+        selisih: shift.discrepancy ?? shift.selisih ?? 0,
+        status: shift.status,
+        created_at: shift.created_at,
+        tunai: shift.tunai ?? shift.cash_sales ?? 0,
+        qris: shift.qris ?? shift.qris_sales ?? 0,
+        debit: shift.debit ?? shift.debit_sales ?? 0,
+        transfer: shift.transfer ?? shift.transfer_sales ?? 0,
+        total_penjualan:
+            shift.total_penjualan ??
+            Number(shift.system_cash || 0) + Number(shift.non_cash_total || 0),
+        pemasukan: shift.pemasukan ?? shift.cash_in ?? shift.total_pemasukan ?? 0,
+        pengeluaran:
+            shift.pengeluaran ??
+            shift.cash_out ??
+            shift.pengeluaran_umum ??
+            shift.total_pengeluaran ??
+            0,
+        total_transaksi: shift.total_transaksi ?? shift.transactions?.length ?? 0,
+        total_item: shift.total_item ?? 0,
+        products: Array.isArray(shift.products) ? shift.products : [],
+        omset: Number(shift.system_cash || 0) + Number(shift.starting_cash || 0),
+    }))
+);
         } catch (err) { console.error('Gagal load sidebar:', err); } finally { setLoadingSidebar(false); }
     };
 
@@ -674,12 +713,51 @@ const handleProsesBayarFinal = async () => {
         }
     };
     const [shiftReport, setShiftReport] = useState(null);
+    const getSalesForShift = (sesi) => {
+    if (!sesi) return [];
+
+    if (Array.isArray(sesi.transactions) && sesi.transactions.length > 0) {
+        return sesi.transactions;
+    }
+
+    const shiftId = sesi.id ?? sesi.shift_id;
+    if (!shiftId) return [];
+
+    return (salesHistory || []).filter((trx) => {
+        const trxShiftId =
+            trx.shift_id ??
+            trx.kasir_session_id ??
+            trx.cashier_shift_id ??
+            trx.session_id;
+        return String(trxShiftId) === String(shiftId);
+    });
+};
+
+const handleReprintShiftSales = (sesi) => {
+    const shiftSales = getSalesForShift(sesi);
+
+    if (!shiftSales.length) {
+        setAppNotification({
+            isOpen: true,
+            type: 'error',
+            title: 'Tidak Ada Penjualan',
+            message: 'Tidak ditemukan transaksi penjualan pada sesi kasir ini.',
+        });
+        return;
+    }
+
+    shiftSales.forEach((sale) => {
+        handlePrintHistory(sale);
+    });
+};
 
         useEffect(() => {
             if (props.flash?.print_rekap_shift) {
                 setShiftReport(props.flash.print_rekap_shift);
             }
         }, [props.flash]);
+
+    const [reprintShiftData, setReprintShiftData] = useState(null);    
 
     useEffect(() => {
         if (props.flash?.success) {
@@ -876,6 +954,14 @@ const handleProsesBayarFinal = async () => {
         </div>
     </div>
 )}
+{reprintShiftData && (
+    <PrintShiftReport
+        data={reprintShiftData}
+        formatRupiah={formatRupiah}
+        logoutAfterPrint={false}
+        onFinished={() => setReprintShiftData(null)}
+    />
+)}
 
             <div className="flex-1 flex overflow-hidden relative w-full h-full">
                 <SidebarPos isOpen={isSidebarOpen} onClose={() => setIsSidebarOpen(false)}  onOpen={() => setIsSidebarOpen(true)} activeMenu={activeMenu} setActiveMenu={setActiveMenu} isSessionOpen={isSessionOpen} onTutupKasir={() => setShowModalTutup(true)} />
@@ -893,7 +979,14 @@ const handleProsesBayarFinal = async () => {
                         {activeMenu === 'penjualan' && (<DataPenjualan salesHistory={salesHistory} formatRupiah={formatRupiah} onPrint={handlePrintHistory} onVoid={handleVoid} />)}
                         {activeMenu === 'laporan-ringkasan' && (<RingkasanPenjualan salesHistory={salesHistory} formatRupiah={formatRupiah} />)}
                         {activeMenu === 'void' && (<VoidTransaksi voidHistory={voidHistory} formatRupiah={formatRupiah} />)}
-                        {activeMenu === 'laporan-kasir-sesi' && (<KasirAktivitas sessionHistory={sessionHistory} formatRupiah={formatRupiah} />)}
+                        {activeMenu === 'laporan-kasir-sesi' && (
+                            <KasirAktivitas
+                                sessionHistory={sessionHistory}
+                                formatRupiah={formatRupiah}
+                                onReprintShift={(sesi) => setReprintShiftData(sesi)}
+                                onReprintSales={handleReprintShiftSales}
+                            />
+                        )}
                         {activeMenu === 'laporan-kas-kasir' && (
                             <KasKasir
                                 formatRupiah={formatRupiah}

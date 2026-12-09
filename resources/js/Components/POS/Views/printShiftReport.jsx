@@ -4,7 +4,9 @@ export default function PrintShiftReport({
     data,
     formatRupiah,
     onFinished,
+    logoutAfterPrint = true,
 }) {
+
     const alreadyPrinted = useRef(false);
 
     useEffect(() => {
@@ -459,6 +461,10 @@ export default function PrintShiftReport({
                     onFinished();
                 }
 
+                if (!logoutAfterPrint) {
+                    return;
+                }
+
                 try {
                     await fetch(route("pos.logout-after-print"), {
                         method: "POST",
@@ -833,17 +839,24 @@ export default function PrintShiftReport({
                     } catch (error) {
                     console.error("PRINT / LOGOUT ERROR:", error);
                     alreadyPrinted.current = false;
-                    
+
                     if (onFinished) {
                         onFinished();
                     }
+
+                    if (!logoutAfterPrint) {
+                        alert(
+                            "Gagal mencetak ulang struk tutup kasir. Pastikan Cleanter aktif dan printer terhubung."
+                        );
+                        return;
+                    }
+
                     window.location.href = "/login";
                 }
-                        };
+            };
 
-                        printToOripos();
+            printToOripos();
+        }, [data, formatRupiah, onFinished, logoutAfterPrint]);
 
-                    }, [data, formatRupiah, onFinished]);
-
-                    return null;
-                }
+        return null;
+    }
