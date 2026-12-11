@@ -1231,11 +1231,11 @@ const handleSelectNonCashMethod = (method) => {
 </div>
 
 {isCheckoutView && (
-    <div className="fixed inset-0 z-[110] flex items-center justify-center bg-black/50 backdrop-blur-[1px] p-2.5">
-        <div className="bg-white w-full max-w-5xl max-h-[95vh] rounded-2xl shadow-2xl border border-gray-100 flex flex-col overflow-hidden">
+    <div className="fixed inset-0 z-[110] overflow-y-auto bg-black/50 backdrop-blur-[1px] p-2.5 sm:p-4 flex justify-center">
+        <div className="bg-white w-full max-w-5xl my-auto rounded-2xl shadow-2xl border border-gray-100 flex flex-col">
 
             {/* HEADER POPUP */}
-            <div className="px-5 py-2.5 border-b border-gray-100 flex items-center justify-between bg-white flex-shrink-0">
+            <div className="px-5 py-2.5 border-b border-gray-100 flex items-center justify-between bg-white rounded-t-2xl">
                 <div>
                     <h2 className="text-sm font-black text-gray-800 uppercase tracking-wide">
                         Metode Pembayaran
@@ -1256,9 +1256,9 @@ const handleSelectNonCashMethod = (method) => {
             </div>
 
             {/* ISI POPUP 2 KOLOM */}
-            <div className="grid grid-cols-1 lg:grid-cols-12 overflow-hidden">
+            <div className="grid grid-cols-1 lg:grid-cols-12">
 
-                {/* KOLOM KIRI: TUNAI / NON TUNAI (TANPA SCROLL) */}
+                {/* KOLOM KIRI: TUNAI / NON TUNAI */}
                 <div className="lg:col-span-7 p-4 space-y-3 border-b lg:border-b-0 lg:border-r border-gray-100">
 
                     {/* 2 MENU UTAMA: TUNAI & NON TUNAI */}
@@ -1424,7 +1424,7 @@ const handleSelectNonCashMethod = (method) => {
                 </div>
 
                 {/* KOLOM KANAN: RINGKASAN & TOMBOL SELESAIKAN */}
-                <div className="lg:col-span-5 p-4 bg-gray-50/70 flex flex-col justify-between">
+                <div className="lg:col-span-5 p-4 bg-gray-50/70 rounded-b-2xl lg:rounded-bl-none lg:rounded-br-2xl flex flex-col justify-between">
                     <div className="space-y-2.5">
                         <h3 className="text-xs font-black text-gray-800 uppercase tracking-wider">
                             Ringkasan Pembayaran
