@@ -11,6 +11,7 @@ use App\Http\Controllers\Admin\Outlets\OutletController;
 use App\Http\Controllers\Admin\Outlets\OutletKasirController;
 use App\Http\Controllers\Admin\Outlets\OutletShiftController;
 use App\Http\Controllers\Admin\Outlets\OutletTargetController;
+use App\Http\Controllers\Admin\SupplierController;
 use App\Http\Controllers\Admin\ReportsController;
 use App\Http\Controllers\Admin\SettingsController;
 use App\Http\Controllers\Admin\UserController;
@@ -140,6 +141,12 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::post('/admin/categories', [CategoryController::class, 'store'])->name('admin.categories.store');
         Route::patch('/admin/categories/{category}', [CategoryController::class, 'update'])->name('admin.categories.update');
         Route::delete('/admin/categories/{category}', [CategoryController::class, 'destroy'])->name('admin.categories.destroy');
+
+        // --- MENU 4B: SUPPLIER ---
+        Route::get('/admin/suppliers', [SupplierController::class, 'index'])->name('admin.suppliers.index');
+        Route::post('/admin/suppliers', [SupplierController::class, 'store'])->name('admin.suppliers.store');
+        Route::patch('/admin/suppliers/{supplier}', [SupplierController::class, 'update'])->name('admin.suppliers.update');
+        Route::delete('/admin/suppliers/{supplier}', [SupplierController::class, 'destroy'])->name('admin.suppliers.destroy');
 
         // --- MENU 5: KELOLA PROMO ---
         Route::get('/admin/promos', function () {

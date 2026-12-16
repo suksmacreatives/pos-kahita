@@ -18,6 +18,7 @@ import {
     Wallet,
     Tag,
     ChevronDown,
+    Truck,
 } from "lucide-react";
 
 // === KOMPONEN SUB-MENU DROPDOWN ===
@@ -123,6 +124,12 @@ export default function Sidebar({ isOpen, onClose }) {
             href: getRoute("admin.categories.index", "/admin/categories"),
             pattern: /^\/admin\/categories/,
         },
+        ...(isScoped ? [] : [{
+            label: "Supplier",
+            icon: Truck,
+            href: getRoute("admin.suppliers.index", "/admin/suppliers"),
+            pattern: /^\/admin\/suppliers/,
+        }]),
         {
             label: "Inventory",
             icon: Layers,
