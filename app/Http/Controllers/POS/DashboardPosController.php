@@ -39,6 +39,16 @@ $semuaTransaksi = Transaction::with([
 ->latest()
 ->get();
 }
+
+$riwayatVoid = Transaction::with([
+    'transaction_items',
+    'user',
+    'voidUser'
+])
+->where('outlet_id', $outletId)
+->where('status', 'void')
+->latest()
+->get();
         // 2. LAPORAN KASIR AKTIVITAS SESI (Untuk KasirAktivitas.jsx)
         $riwayatShift = CashRegisterShift::where('outlet_id', $outletId)
             ->with('user')
@@ -133,6 +143,7 @@ if ($shiftAktif) {
         // Kumpulkan semua data untuk di-return
         return [
     'semua_transaksi' => $semuaTransaksi,
+    'riwayat_void' => $riwayatVoid,
 
     // gabungkan transaksi kas manual + transaksi penjualan/void
     'cash_transactions' => $cashTransactions,

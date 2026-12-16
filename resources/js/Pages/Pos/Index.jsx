@@ -114,7 +114,7 @@ export default function Index({
                 })) || [],
             })));
 
-            setVoidHistory((sidebarData.semua_transaksi || []).filter(t => t.status?.toLowerCase() === 'void'));
+            setVoidHistory(sidebarData.riwayat_void || []);
             setKasHistory(sidebarData.cash_transactions || []);
             setKasSummary(
     sidebarData.kas_summary || {
