@@ -14,7 +14,11 @@ use App\Models\OutletStock;
 use App\Models\Product;
 use App\Models\ProductVariant;
 use App\Models\Promo;
+use App\Models\StockMovement;
 use App\Services\Inventory\InventoriOutletService;
+use App\Services\Inventory\OpnameOutletService;
+use App\Services\Inventory\ReturGudangService;
+use App\Services\Inventory\TransferStokService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Log;
@@ -24,7 +28,10 @@ use Inertia\Inertia;
 class PosController extends Controller
 {
     public function __construct(
-        protected InventoriOutletService $inventoriOutlet
+        protected InventoriOutletService $inventoriOutlet,
+        protected TransferStokService $transferService,
+        protected ReturGudangService $returService,
+        protected OpnameOutletService $opnameService,
     ) {}
 
     public function index()
@@ -67,6 +74,26 @@ class PosController extends Controller
         $promos = Promo::aktif()->berlakuUntukOutlet($outletId, $outlet?->slug)->get();
 
         $penerimaanList = $this->inventoriOutlet->getPenerimaanList($outletId);
+        $outletStok = $this->inventoriOutlet->getStokPerOutlet($outletId);
+        $outletStatsAll = $this->inventoriOutlet->getStatsPerOutlet($outletId);
+        $transferList = $this->transferService->getTransferList($outletId);
+        $returList = $this->returService->getReturList($outletId);
+        $opnameList = $this->opnameService->getOpnameList($outletId);
+        $outletsMaster = $this->inventoriOutlet->getOutletList();
+        $mutasiLog = StockMovement::with('productVariant.product')
+            ->where('outlet_id', $outletId)
+            ->latest()
+            ->take(50)
+            ->get()
+            ->map(fn ($m) => [
+                'id' => $m->id,
+                'tipe' => $this->mapMutasiTipe($m->type),
+                'qty' => (int) $m->qty,
+                'keterangan' => $m->note ?? $m->type,
+                'timestamp' => $m->created_at?->toIso8601String(),
+                'produk_id' => $m->productVariant?->product_id,
+                'nama_produk' => $m->productVariant?->product?->name,
+            ]);
 
         $inventoryProducts = $this->scopeOutlet(
             Product::with([
@@ -122,14 +149,6 @@ class PosController extends Controller
                 ];
             });
 
-        $outletList = Outlet::all()->map(fn ($o) => [
-            'id' => $o->id,
-            'slug' => $o->slug,
-            'nama' => $o->name,
-            'warna' => 'emerald',
-            'hexColor' => '#10B981',
-        ]);
-
         $onlineShopList = OnlineShop::all()->map(fn ($s) => [
             'id' => $s->id,
             'nama' => $s->nama,
@@ -144,9 +163,14 @@ class PosController extends Controller
             'attendances' => $attendances,
             'outlet_name' => $outlet?->name,
             'penerimaanList' => $penerimaanList,
+            'outletStok' => $outletStok,
+            'outletStatsAll' => $outletStatsAll,
+            'transferList' => $transferList,
+            'returList' => $returList,
+            'opnameList' => $opnameList,
+            'mutasiLog' => $mutasiLog,
             'outletSlug' => $outlet?->slug,
-
-            'outlets' => $outletList,
+            'outlets' => $outletsMaster,
             'onlineShops' => $onlineShopList,
         ]);
     }
@@ -366,5 +390,15 @@ class PosController extends Controller
                 $outletId
             ),
         ];
+    }
+
+    private function mapMutasiTipe($type)
+    {
+        return match ($type) {
+            'sale', 'distribusi', 'transfer_keluar', 'retur_gudang' => 'KELUAR',
+            'penerimaan', 'penerimaan_outlet', 'transfer_masuk', 'return', 'void' => 'MASUK',
+            'koreksi_opname', 'adjustment' => 'KOREKSI',
+            default => 'KOREKSI',
+        };
     }
 }

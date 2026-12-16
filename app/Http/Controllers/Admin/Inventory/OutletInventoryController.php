@@ -449,6 +449,136 @@ class OutletInventoryController extends Controller
         }
     }
 
+    public function storeReturGudangKasir(Request $request)
+    {
+        $validated = $request->validate([
+            'tgl_retur' => 'required|date',
+            'alasan' => 'required|string|in:kelebihan stok,cacat,tidak laku,salah kirim',
+            'catatan' => 'nullable|string|max:1000',
+            'items' => 'required|array|min:1',
+            'items.*.product_id' => 'required|exists:products,id',
+            'items.*.product_variant_id' => 'required|exists:product_variants,id',
+            'items.*.nama' => 'required|string',
+            'items.*.ukuran' => 'nullable|string',
+            'items.*.warna' => 'nullable|string',
+            'items.*.qty' => 'required|integer|min:1',
+            'items.*.catatan' => 'nullable|string|max:500',
+        ]);
+
+        $user = $request->user();
+        $outlet = $user->outlet_id ? Outlet::find($user->outlet_id) : null;
+        if (!$outlet) {
+            return back()->withErrors(['error' => 'Outlet kasir tidak ditemukan.']);
+        }
+
+        try {
+            $data = $validated;
+            $data['outlet_id'] = $outlet->id;
+            $this->returService->processRetur($data);
+            return redirect()->back()->with('success', 'Retur ke gudang berhasil diajukan.');
+        } catch (\App\Exceptions\InsufficientStockException $e) {
+            return redirect()->back()->withErrors(['stok' => $e->getMessage()]);
+        } catch (\Exception $e) {
+            Log::error('Store retur kasir error: ' . $e->getMessage());
+            return redirect()->back()->with('error', 'Gagal membuat retur: ' . $e->getMessage());
+        }
+    }
+
+    public function storeOpnameKasir(Request $request)
+    {
+        $validated = $request->validate([
+            'tanggal' => 'required|date',
+            'items' => 'required|array|min:1',
+            'items.*.produk_id' => 'required|exists:products,id',
+            'items.*.nama' => 'required|string',
+            'items.*.ukuran' => 'nullable|string',
+            'items.*.warna' => 'nullable|string',
+            'items.*.qty_sistem' => 'required|integer|min:0',
+            'items.*.qty_aktual' => 'required|integer|min:0',
+            'items.*.selisih' => 'required|integer',
+        ]);
+
+        $user = $request->user();
+        $outlet = $user->outlet_id ? Outlet::find($user->outlet_id) : null;
+        if (!$outlet) {
+            return back()->withErrors(['error' => 'Outlet kasir tidak ditemukan.']);
+        }
+
+        try {
+            $totalItem = count($validated['items']);
+            $totalSelisihPlus = collect($validated['items'])->where('selisih', '>', 0)->sum('selisih');
+            $totalSelisihMinus = abs(collect($validated['items'])->where('selisih', '<', 0)->sum('selisih'));
+
+            DB::beginTransaction();
+
+            $lastId = StockOpname::where('outlet_id', $outlet->id)->count();
+            $nomorOpname = 'OPO-' . now()->format('Ymd') . '-' . str_pad($lastId + 1, 3, '0', STR_PAD_LEFT);
+
+            $opname = StockOpname::create([
+                'nomor_opname' => $nomorOpname,
+                'outlet_id' => $outlet->id,
+                'tanggal_mulai' => $validated['tanggal'],
+                'tanggal_selesai' => $validated['tanggal'],
+                'total_item' => $totalItem,
+                'total_selisih_plus' => $totalSelisihPlus,
+                'total_selisih_minus' => $totalSelisihMinus,
+                'petugas' => $user->name,
+                'status' => 'selesai',
+            ]);
+
+            foreach ($validated['items'] as $item) {
+                $variant = $this->findVariant($item['produk_id'], $item['ukuran'] ?? null, $item['warna'] ?? null);
+
+                StockOpnameItem::create([
+                    'stock_opname_id' => $opname->id,
+                    'product_id' => $item['produk_id'],
+                    'product_variant_id' => $variant?->id,
+                    'nama' => $item['nama'],
+                    'ukuran' => $item['ukuran'] ?? null,
+                    'warna' => $item['warna'] ?? null,
+                    'stok_sistem' => $item['qty_sistem'],
+                    'stok_fisik' => $item['qty_aktual'],
+                    'selisih' => $item['selisih'],
+                    'keterangan' => $item['keterangan'] ?? null,
+                ]);
+
+                if ($variant && $item['selisih'] != 0) {
+                    $stokNow = OutletStock::where('outlet_id', $outlet->id)
+                        ->where('product_variant_id', $variant->id)
+                        ->first()?->stock ?? 0;
+
+                    OutletStock::updateOrCreate(
+                        [
+                            'outlet_id' => $outlet->id,
+                            'product_variant_id' => $variant->id,
+                        ],
+                        [
+                            'stock' => max(0, $stokNow + $item['selisih']),
+                        ]
+                    );
+
+                    StockMovement::create([
+                        'product_variant_id' => $variant->id,
+                        'outlet_id' => $outlet->id,
+                        'type' => 'koreksi_opname',
+                        'reference_type' => 'stock_opname',
+                        'reference_id' => $opname->id,
+                        'qty' => $item['selisih'],
+                        'note' => "Koreksi opname: {$item['nama']} (sistem: {$item['qty_sistem']}, fisik: {$item['qty_aktual']})",
+                        'user_id' => $user->id,
+                    ]);
+                }
+            }
+
+            DB::commit();
+            return redirect()->back()->with('success', 'Stock opname berhasil disimpan.');
+        } catch (\Exception $e) {
+            DB::rollBack();
+            Log::error('Store opname kasir error: ' . $e->getMessage());
+            return redirect()->back()->with('error', 'Gagal menyimpan opname: ' . $e->getMessage());
+        }
+    }
+
     private function findVariant($productId, $ukuran, $warna)
     {
         $query = ProductVariant::where('product_id', $productId);

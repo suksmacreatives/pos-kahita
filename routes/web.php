@@ -55,7 +55,11 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::get('/pos/sidebar-data', [DashboardPosController::class, 'dapatkanDataSidebar'])->name('pos.sidebar-data');
         Route::post('/pos/inventory/transfer', [OutletInventoryController::class, 'storeTransferKasir'])->name('pos.inventory.transfer');
         Route::patch('/pos/inventory/transfer/{id}/terima', [OutletInventoryController::class, 'konfirmasiTerimaTransferKasir'])->name('pos.inventory.transfer.terima');
+        Route::delete('/pos/inventory/transfer/{id}', [OutletInventoryController::class, 'cancelTransfer'])->name('pos.inventory.transfer.cancel');
         Route::post('/pos/inventory/distribusi-online', [OutletInventoryController::class, 'storeDistribusiOnlineKasir'])->name('pos.inventory.distribusi-online');
+        Route::post('/pos/inventory/retur', [OutletInventoryController::class, 'storeReturGudangKasir'])->name('pos.inventory.retur.store');
+        Route::delete('/pos/inventory/retur/{id}', [OutletInventoryController::class, 'cancelRetur'])->name('pos.inventory.retur.cancel');
+        Route::post('/pos/inventory/opname', [OutletInventoryController::class, 'storeOpnameKasir'])->name('pos.inventory.opname.store');
         // --- TAMBAHAN ROUTE POS BARU (KASKASIR & TRANSAKSI) ---
         // Logika Buka & Tutup Sesi Laci Kasir
         Route::post('/pos/buka-kasir', [ShiftController::class, 'bukaKasir'])->name('pos.buka-kasir');

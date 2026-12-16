@@ -11,8 +11,7 @@ import KasirAktivitas from '@/Components/POS/Views/KasirAktivitas';
 import KasKasir from '@/Components/POS/Views/KasKasir';
 import ProdukTerjual from '@/Components/POS/Views/ProdukTerjual';
 import JenisBayar from '@/Components/POS/Views/JenisBayar';
-import InventoryPenerimaanView from '@/Components/POS/Views/InventoryPenerimaanView';
-import InventoryStockView from '@/Components/POS/Views/InventoryStockView';
+import InventoryOutletView from '@/Components/POS/Views/InventoryOutletView';
 import Absensi from '@/Components/POS/Views/Absensi';
 import PengaturanNotaView from '@/Components/POS/Views/PengaturanNotaView';
 import PengaturanPrinterView from '@/Components/POS/Views/PengaturanPrinterView';
@@ -30,8 +29,14 @@ export default function Index({
     attendances = [],
     outlet_name = '',
     penerimaanList = {},
+    outletStok = {},
+    outletStatsAll = {},
+    transferList = [],
+    returList = {},
+    opnameList = {},
+    mutasiLog = [],
     outletSlug = null,
-     outlets = [],
+    outlets = [],
     onlineShops = [],
 }) {
 
@@ -75,6 +80,16 @@ export default function Index({
     const [loadingSidebar, setLoadingSidebar] = useState(false);
     const [showModalTutup, setShowModalTutup] = useState(false);
     const [isProcessing, setIsProcessing] = useState(false);
+    const [inventoryTab, setInventoryTab] = useState('stock');
+
+    const handleSetActiveMenu = (menuId) => {
+        if (menuId === 'inventory') {
+            setActiveMenu('inventory');
+            setInventoryTab('stock');
+            return;
+        }
+        setActiveMenu(menuId);
+    };
     
     // STATE BARU UNTUK MODAL
     const [appNotification, setAppNotification] = useState({ isOpen: false, type: 'success', title: '', message: '' });
@@ -878,7 +893,7 @@ const handleProsesBayarFinal = async () => {
 )}
 
             <div className="flex-1 flex overflow-hidden relative w-full h-full">
-                <SidebarPos isOpen={isSidebarOpen} onClose={() => setIsSidebarOpen(false)}  onOpen={() => setIsSidebarOpen(true)} activeMenu={activeMenu} setActiveMenu={setActiveMenu} isSessionOpen={isSessionOpen} onTutupKasir={() => setShowModalTutup(true)} />
+                <SidebarPos isOpen={isSidebarOpen} onClose={() => setIsSidebarOpen(false)}  onOpen={() => setIsSidebarOpen(true)} activeMenu={activeMenu} setActiveMenu={handleSetActiveMenu} isSessionOpen={isSessionOpen} onTutupKasir={() => setShowModalTutup(true)} />
                 <div className="flex-1 flex flex-col overflow-hidden">
                     <header className="bg-[#009664] text-white h-[48px] px-4 flex items-center justify-between shadow-sm z-10 flex-shrink-0">
                         <div className="flex items-center space-x-3">
@@ -926,20 +941,20 @@ const handleProsesBayarFinal = async () => {
                         )}
                         {activeMenu === 'laporan-produk-terjual' && (<ProdukTerjual salesHistory={salesHistory} formatRupiah={formatRupiah} />)}
                         {activeMenu === 'laporan-jenis-bayar' && (<JenisBayar salesHistory={salesHistory} formatRupiah={formatRupiah} />)}
-                        {activeMenu === 'inventory-penerimaan' && (
-                        <InventoryPenerimaanView
-                            penerimaanList={penerimaanList}
-                            outletSlug={outletSlug}
-                            userName={auth?.user?.name || 'Kasir'}
-                        />
-                        )}
-                        {activeMenu === 'inventory-stock' && (
-                            <InventoryStockView
-                                products={products_from_db}
-                                categories={categories}
-                                outlets={outlets}
-                                onlineShops={onlineShops}
+                        {activeMenu === 'inventory' && (
+                            <InventoryOutletView
                                 outletSlug={outletSlug}
+                                outletName={outlet_name}
+                                outletStok={outletStok}
+                                outletStatsAll={outletStatsAll}
+                                penerimaanList={penerimaanList}
+                                transferList={transferList}
+                                returList={returList}
+                                opnameList={opnameList}
+                                mutasiLog={mutasiLog}
+                                outlets={outlets}
+                                activeTab={inventoryTab}
+                                onTabChange={setInventoryTab}
                             />
                         )}
                         {activeMenu === 'absensi' && (<Absensi attendances={attendances} />)}
