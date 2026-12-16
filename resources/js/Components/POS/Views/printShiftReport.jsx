@@ -438,16 +438,28 @@ export default function PrintShiftReport({
                 );
 
                 // KIRIM LANGSUNG KE PRINTER LOKAL (CLEANTER)
-                const response = await fetch("http://localhost:9100/print", {
-                    method: "POST",
-                    headers: {
-                        "Content-Type": "application/json",
-                    },
-                    body: JSON.stringify({
-                        cut: true,
-                        content: content,
-                    }),
-                });
+                const controller = new AbortController();
+                const timeoutId = setTimeout(
+                    () => controller.abort(),
+                    5000
+                );
+
+                let response;
+                try {
+                    response = await fetch("http://localhost:9100/print", {
+                        method: "POST",
+                        headers: {
+                            "Content-Type": "application/json",
+                        },
+                        body: JSON.stringify({
+                            cut: true,
+                            content: content,
+                        }),
+                        signal: controller.signal,
+                    });
+                } finally {
+                    clearTimeout(timeoutId);
+                }
 
                 if (!response.ok) {
                     throw new Error("Gagal mencetak rekap tutup kasir (Status: " + response.status + ")");
@@ -459,17 +471,6 @@ export default function PrintShiftReport({
                     onFinished();
                 }
 
-                try {
-                    await fetch(route("pos.logout-after-print"), {
-                        method: "POST",
-                        headers: {
-                            "X-CSRF-TOKEN": document.querySelector('meta[name="csrf-token"]').content,
-                            Accept: "application/json",
-                        },
-                    });
-                } finally {
-                    window.location.href = "/login";
-                }
                 // changes update struk tutup kasir, jika ingin menampilkan preview struk, silahkan uncomment kode dibawah ini
 
 // console.log("=================================");
@@ -831,13 +832,14 @@ export default function PrintShiftReport({
 
 
                     } catch (error) {
-                    console.error("PRINT / LOGOUT ERROR:", error);
+                    console.error("PRINT ERROR:", error);
                     alreadyPrinted.current = false;
-                    
+
                     if (onFinished) {
                         onFinished();
+                    } else {
+                        window.location.href = "/login";
                     }
-                    window.location.href = "/login";
                 }
                         };
 

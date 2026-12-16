@@ -481,9 +481,16 @@ class ShiftController extends Controller
             ->toArray(),
     ];
 
+    Auth::guard('web')->logout();
+
+    $request->session()->invalidate();
+
+    $request->session()->regenerateToken();
+
     return response()->json([
         'success' => true,
         'shift_report' => $rekapShiftData,
+        'redirect_to' => route('login'),
     ]);
 }
 
@@ -502,16 +509,4 @@ class ShiftController extends Controller
 
         return response()->json($riwayat);
     }
-    public function logoutAfterPrint(Request $request)
-{
-    Auth::logout();
-
-    $request->session()->invalidate();
-
-    $request->session()->regenerateToken();
-
-    return response()->json([
-        'success' => true
-    ]);
-}
 }

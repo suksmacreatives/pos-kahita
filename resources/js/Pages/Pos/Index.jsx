@@ -619,24 +619,6 @@ const handleProsesBayarFinal = async () => {
 
         // simpan data untuk dicetak
         setShiftReport(result.shift_report);
-        try {
-            const printResponse = await fetch('http://localhost:9100/print', {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                },
-                body: JSON.stringify({
-                    // Sesuaikan format data yang diterima oleh aplikasi Cleanter untuk cetak laporan shift/tutup kasir
-                    raw_data: result.shift_report 
-                }),
-            });
-
-            if (!printResponse.ok) {
-                throw new Error('Gagal terhubung ke Cleanter');
-            }
-        } catch (printErr) {
-            console.error("Gagal print struk:", printErr);
-        }
 
     } catch (err) {
 
@@ -689,12 +671,6 @@ const handleProsesBayarFinal = async () => {
         }
     };
     const [shiftReport, setShiftReport] = useState(null);
-
-        useEffect(() => {
-            if (props.flash?.print_rekap_shift) {
-                setShiftReport(props.flash.print_rekap_shift);
-            }
-        }, [props.flash]);
 
     useEffect(() => {
         if (props.flash?.success) {
@@ -965,17 +941,8 @@ const handleProsesBayarFinal = async () => {
                                         <PrintShiftReport
                                             data={shiftReport}
                                             formatRupiah={formatRupiah}
-                                            onFinished={async () => {
+                                            onFinished={() => {
                                                 setShiftReport(null);
-                                                await fetch(route('pos.logout-after-print'), {
-                                                    method: "POST",
-                                                    headers: {
-                                                        "X-CSRF-TOKEN": document
-                                                            .querySelector('meta[name="csrf-token"]')
-                                                            ?.content,
-                                                        "Accept": "application/json",
-                                                    },
-                                                });
                                                 window.location.href = "/login";
                                             }}
                                         />
