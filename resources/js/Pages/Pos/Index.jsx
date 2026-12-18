@@ -506,6 +506,26 @@ const handlePrintHistory = (sale) => {
     cetakStrukLangsung(transaksiData);
 };
 
+const handleReprintShiftSales = (sesi) => {
+    const shiftId = sesi?.id;
+    const transaksiSesi = salesHistory.filter((trx) => {
+        const trxShiftId = trx.shift_id ?? trx.shift?.id;
+        return shiftId != null && trxShiftId != null && String(trxShiftId) === String(shiftId);
+    });
+
+    if (transaksiSesi.length === 0) {
+        setAppNotification({
+            isOpen: true,
+            type: 'error',
+            title: 'Reprint Gagal',
+            message: 'Transaksi untuk sesi ini tidak ditemukan pada data penjualan yang dimuat.',
+        });
+        return;
+    }
+
+    transaksiSesi.forEach((sale) => handlePrintHistory(sale));
+};
+
 useEffect(() => {
     const saved = localStorage.getItem("my_cart");
     if (saved) {
