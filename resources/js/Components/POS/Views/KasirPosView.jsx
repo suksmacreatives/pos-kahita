@@ -1694,16 +1694,16 @@ const handleSelectNonCashMethod = (method) => {
     POPUP MODAL METODE PEMBAYARAN (TUNAI & NON TUNAI)
    ========================================================================= */}
 {isCheckoutView && (
-    <div className="fixed inset-0 z-[110] flex items-center justify-center bg-black/50 backdrop-blur-[1px] p-3 md:p-6">
-        <div className="bg-white w-full max-w-5xl h-[88vh] max-h-[760px] rounded-2xl shadow-2xl border border-gray-100 flex flex-col overflow-hidden">
+    <div className="fixed inset-0 z-[110] flex items-center justify-center bg-black/50 backdrop-blur-[1px] p-2.5 md:p-4">
+        <div className="bg-white w-full max-w-5xl max-h-[94vh] rounded-2xl shadow-2xl border border-gray-100 flex flex-col overflow-hidden">
 
             {/* HEADER POPUP */}
-            <div className="px-6 py-4 border-b border-gray-100 flex items-center justify-between bg-white flex-shrink-0">
+            <div className="px-4 py-3 md:px-6 md:py-3.5 border-b border-gray-100 flex items-center justify-between bg-white flex-shrink-0">
                 <div>
-                    <h2 className="text-base font-black text-gray-800 uppercase tracking-wide">
+                    <h2 className="text-sm md:text-base font-black text-gray-800 uppercase tracking-wide">
                         Metode Pembayaran
                     </h2>
-                    <p className="text-xs text-gray-400 mt-0.5">
+                    <p className="text-[11px] md:text-xs text-gray-400">
                         {outlet_name ? `${outlet_name} • ` : ''}
                         {customerName?.trim() || 'Pelanggan Umum'}
                     </p>
@@ -1712,24 +1712,24 @@ const handleSelectNonCashMethod = (method) => {
                 <button
                     type="button"
                     onClick={() => setIsCheckoutView(false)}
-                    className="px-3.5 py-2 rounded-lg text-xs font-bold text-gray-600 bg-gray-100 hover:bg-gray-200 transition"
+                    className="px-3 py-1.5 rounded-lg text-xs font-bold text-gray-600 bg-gray-100 hover:bg-gray-200 transition"
                 >
                     ← Kembali
                 </button>
             </div>
 
-            {/* ISI POPUP 2 KOLOM */}
-            <div className="flex-1 grid grid-cols-1 lg:grid-cols-12 overflow-hidden">
+            {/* ISI POPUP 2 KOLOM (AKTIF MULAI MD / TABLET LANDSCAPE) */}
+            <div className="flex-1 grid grid-cols-1 md:grid-cols-12 min-h-0 overflow-y-auto md:overflow-hidden">
 
                 {/* KOLOM KIRI: TUNAI / NON TUNAI */}
-                <div className="lg:col-span-7 p-6 overflow-y-auto space-y-6 border-b lg:border-b-0 lg:border-r border-gray-100">
+                <div className="md:col-span-7 p-4 md:p-5 md:overflow-y-auto space-y-3.5 xl:space-y-5 border-b md:border-b-0 md:border-r border-gray-100">
 
                     {/* 2 MENU UTAMA: TUNAI & NON TUNAI */}
-                    <div className="grid grid-cols-2 gap-3 bg-gray-100 p-1.5 rounded-xl">
+                    <div className="grid grid-cols-2 gap-2.5 bg-gray-100 p-1 rounded-xl">
                         <button
                             type="button"
                             onClick={() => handleSelectCategory('TUNAI')}
-                            className={`py-3 px-4 rounded-lg text-xs font-black uppercase tracking-wider transition flex items-center justify-center gap-2 ${
+                            className={`py-2.5 px-3 rounded-lg text-xs font-black uppercase tracking-wider transition flex items-center justify-center gap-2 ${
                                 paymentCategory === 'TUNAI'
                                     ? 'bg-[#009664] text-white shadow-sm'
                                     : 'text-gray-600 hover:text-gray-800'
@@ -1742,7 +1742,7 @@ const handleSelectNonCashMethod = (method) => {
                         <button
                             type="button"
                             onClick={() => handleSelectCategory('NON_TUNAI')}
-                            className={`py-3 px-4 rounded-lg text-xs font-black uppercase tracking-wider transition flex items-center justify-center gap-2 ${
+                            className={`py-2.5 px-3 rounded-lg text-xs font-black uppercase tracking-wider transition flex items-center justify-center gap-2 ${
                                 paymentCategory === 'NON_TUNAI'
                                     ? 'bg-[#009664] text-white shadow-sm'
                                     : 'text-gray-600 hover:text-gray-800'
@@ -1755,8 +1755,8 @@ const handleSelectNonCashMethod = (method) => {
 
                     {/* MODE TUNAI */}
                     {paymentCategory === 'TUNAI' && (
-                        <div className="space-y-5">
-                            <div className="space-y-2">
+                        <div className="space-y-3.5 xl:space-y-5">
+                            <div className="space-y-1.5">
                                 <label className="text-[11px] font-bold text-gray-500 uppercase tracking-wider block">
                                     Uang yang Diterima (Input Manual)
                                 </label>
@@ -1769,12 +1769,12 @@ const handleSelectNonCashMethod = (method) => {
                                         const rawValue = e.target.value.replace(/\D/g, '');
                                         setInputUangDiterima(rawValue);
                                     }}
-                                    className="w-full bg-gray-50 border border-gray-200 px-4 py-3.5 rounded-xl text-base font-black text-gray-800 focus:outline-none focus:bg-white focus:border-[#009664]"
+                                    className="w-full bg-gray-50 border border-gray-200 px-3.5 py-2.5 xl:py-3.5 rounded-xl text-sm xl:text-base font-black text-gray-800 focus:outline-none focus:bg-white focus:border-[#009664]"
                                 />
                             </div>
 
-                            <div className="space-y-2.5">
-                                <div className="flex items-center justify-between">
+                            <div className="space-y-2">
+                                <div className="flex items-center justify-between gap-2">
                                     <label className="text-[11px] font-bold text-gray-500 uppercase tracking-wider">
                                         Pilihan Nominal Cepat (Amount)
                                     </label>
@@ -1783,13 +1783,13 @@ const handleSelectNonCashMethod = (method) => {
                                     </span>
                                 </div>
 
-                                <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
+                                <div className="grid grid-cols-3 gap-2">
                                     <button
                                         type="button"
                                         onClick={() =>
                                             setInputUangDiterima(String(totalSetelahDiskon || 0))
                                         }
-                                        className="py-3 px-3 rounded-xl border border-emerald-200 bg-emerald-50/70 hover:bg-emerald-100 text-[#009664] text-xs font-black transition"
+                                        className="py-2.5 px-2 rounded-xl border border-emerald-200 bg-emerald-50/70 hover:bg-emerald-100 text-[#009664] text-xs font-black transition truncate"
                                     >
                                         Uang Pas ({formatRupiah(totalSetelahDiskon)})
                                     </button>
@@ -1804,7 +1804,7 @@ const handleSelectNonCashMethod = (method) => {
                                                 onClick={() =>
                                                     setInputUangDiterima(String(nominal))
                                                 }
-                                                className={`py-3 px-3 rounded-xl border text-xs font-extrabold transition ${
+                                                className={`py-2.5 px-2 rounded-xl border text-xs font-extrabold transition ${
                                                     isActive
                                                         ? 'border-[#009664] bg-emerald-50 text-[#009664]'
                                                         : 'border-gray-200 bg-white hover:bg-gray-50 text-gray-700'
@@ -1821,12 +1821,12 @@ const handleSelectNonCashMethod = (method) => {
 
                     {/* MODE NON TUNAI */}
                     {paymentCategory === 'NON_TUNAI' && (
-                        <div className="space-y-5">
-                            <div className="space-y-2">
+                        <div className="space-y-3.5 xl:space-y-5">
+                            <div className="space-y-1.5">
                                 <label className="text-[11px] font-bold text-gray-500 uppercase tracking-wider block">
                                     Pilih Metode Non Tunai
                                 </label>
-                                <div className="grid grid-cols-3 gap-3">
+                                <div className="grid grid-cols-3 gap-2.5">
                                     {['QRIS', 'Transfer', 'Debit'].map((method) => {
                                         const active = selectedPayment === method;
                                         return (
@@ -1834,13 +1834,13 @@ const handleSelectNonCashMethod = (method) => {
                                                 key={method}
                                                 type="button"
                                                 onClick={() => handleSelectNonCashMethod(method)}
-                                                className={`p-3.5 text-xs font-black rounded-xl border text-center transition ${
+                                                className={`p-2.5 xl:p-3.5 text-xs font-black rounded-xl border text-center transition ${
                                                     active
                                                         ? 'border-[#009664] bg-emerald-50 text-[#009664]'
                                                         : 'border-gray-200 bg-white hover:bg-gray-50 text-gray-600'
                                                 }`}
                                             >
-                                                <div className="text-base mb-1">
+                                                <div className="text-base mb-0.5">
                                                     {method === 'QRIS'
                                                         ? '📱'
                                                         : method === 'Transfer'
@@ -1855,11 +1855,11 @@ const handleSelectNonCashMethod = (method) => {
                             </div>
 
                             {(selectedPayment === 'Transfer' || selectedPayment === 'Debit') && (
-                                <div className="space-y-2.5 pt-1">
+                                <div className="space-y-1.5">
                                     <label className="text-[11px] font-bold text-gray-500 uppercase tracking-wider block">
                                         Pilih Jenis Rekening ({selectedPayment})
                                     </label>
-                                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                                    <div className="grid grid-cols-2 gap-2">
                                         {(paymentSettings.accountsByMethod[selectedPayment] || []).map(
                                             (acc) => {
                                                 const isSelectedAcc = selectedAccount === acc;
@@ -1868,7 +1868,7 @@ const handleSelectNonCashMethod = (method) => {
                                                         key={acc}
                                                         type="button"
                                                         onClick={() => setSelectedAccount(acc)}
-                                                        className={`p-3 rounded-xl border text-left text-xs font-bold transition ${
+                                                        className={`p-2.5 rounded-xl border text-left text-xs font-bold transition ${
                                                             isSelectedAcc
                                                                 ? 'border-[#009664] bg-emerald-50 text-[#009664]'
                                                                 : 'border-gray-200 bg-white hover:bg-gray-50 text-gray-700'
@@ -1887,13 +1887,13 @@ const handleSelectNonCashMethod = (method) => {
                 </div>
 
                 {/* KOLOM KANAN: RINGKASAN & TOMBOL SELESAIKAN */}
-                <div className="lg:col-span-5 p-6 bg-gray-50/70 flex flex-col justify-between">
-                    <div className="space-y-4">
+                <div className="md:col-span-5 p-4 md:p-5 bg-gray-50/70 flex flex-col justify-between">
+                    <div className="space-y-3">
                         <h3 className="text-xs font-black text-gray-800 uppercase tracking-wider">
                             Ringkasan Pembayaran
                         </h3>
 
-                        <div className="bg-white p-4 rounded-2xl border border-gray-100 space-y-3 text-xs font-bold">
+                        <div className="bg-white p-3.5 md:p-4 rounded-2xl border border-gray-100 space-y-2.5 text-xs font-bold">
                             <div className="flex justify-between text-gray-500">
                                 <span>Metode Terpilih:</span>
                                 <span className="text-gray-800 font-black text-right">
@@ -1928,11 +1928,11 @@ const handleSelectNonCashMethod = (method) => {
                         </div>
                     </div>
 
-                    <div className="pt-4">
+                    <div className="pt-3">
                         <button
                             type="button"
                             onClick={handleProsesBayarFinal}
-                            className="w-full bg-[#009664] hover:bg-emerald-700 text-white font-black py-3.5 rounded-xl text-xs uppercase tracking-wider transition shadow-md"
+                            className="w-full bg-[#009664] hover:bg-emerald-700 text-white font-black py-3 rounded-xl text-xs uppercase tracking-wider transition shadow-md"
                         >
                             Selesaikan Transaksi
                         </button>
@@ -1942,7 +1942,7 @@ const handleSelectNonCashMethod = (method) => {
             </div>
         </div>
     </div>
-)}
+)},
 <BarcodeScannerModal
             open={isBarcodeScannerOpen}
             onClose={() => setIsBarcodeScannerOpen(false)}
