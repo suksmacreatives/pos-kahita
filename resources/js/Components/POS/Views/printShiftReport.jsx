@@ -4,7 +4,9 @@ export default function PrintShiftReport({
     data,
     formatRupiah,
     onFinished,
+    logoutAfterPrint = true,
 }) {
+
     const alreadyPrinted = useRef(false);
 
     useEffect(() => {
@@ -471,6 +473,10 @@ export default function PrintShiftReport({
                     onFinished();
                 }
 
+                if (!logoutAfterPrint) {
+                    return;
+                }
+
                 // changes update struk tutup kasir, jika ingin menampilkan preview struk, silahkan uncomment kode dibawah ini
 
 // console.log("=================================");
@@ -837,15 +843,13 @@ export default function PrintShiftReport({
 
                     if (onFinished) {
                         onFinished();
-                    } else {
-                        window.location.href = "/login";
                     }
+                    window.location.href = "/login";
                 }
-                        };
+            };
 
-                        printToOripos();
+            printToOripos();
+        }, [data, formatRupiah, onFinished, logoutAfterPrint]);
 
-                    }, [data, formatRupiah, onFinished]);
-
-                    return null;
-                }
+        return null;
+    }
