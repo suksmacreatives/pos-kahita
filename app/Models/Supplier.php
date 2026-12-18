@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Str;
 
 class Supplier extends Model
 {
@@ -12,6 +13,11 @@ class Supplier extends Model
         'telepon',
         'alamat',
     ];
+
+    public function setNamaAttribute($value)
+    {
+        $this->attributes['nama'] = Str::upper((string) $value);
+    }
 
     public function purchaseOrders()
     {

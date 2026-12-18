@@ -23,6 +23,7 @@ use App\Services\Inventory\ReturGudangService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 
@@ -327,6 +328,8 @@ class InventoryGudangController extends Controller
             'items.*.harga_beli' => 'required|numeric|min:0',
             'status' => 'required|in:draft,menunggu',
         ]);
+
+        $validated['supplier_nama'] = Str::upper($validated['supplier_nama']);
 
         DB::beginTransaction();
         try {
@@ -642,6 +645,8 @@ class InventoryGudangController extends Controller
             'items.*.warna' => 'nullable|string',
             'items.*.qty' => 'required|integer|min:1',
         ]);
+
+        $validated['supplier_nama'] = Str::upper($validated['supplier_nama']);
 
         DB::beginTransaction();
         try {

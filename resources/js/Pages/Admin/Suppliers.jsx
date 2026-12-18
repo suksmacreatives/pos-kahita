@@ -26,7 +26,7 @@ export default function Suppliers({ suppliers = [] }) {
     const openEditModal = (row) => {
         setEditing(row);
         setForm({
-            nama: row.nama || '',
+            nama: String(row.nama || '').toUpperCase(),
             kota: row.kota || '',
             telepon: row.telepon || '',
             alamat: row.alamat || '',
@@ -38,8 +38,9 @@ export default function Suppliers({ suppliers = [] }) {
         const isEdit = !!editing;
         const url = isEdit ? `/admin/suppliers/${editing.id}` : '/admin/suppliers';
         const method = isEdit ? 'patch' : 'post';
+        const payload = { ...form, nama: String(form.nama || '').toUpperCase() };
 
-        router[method](url, form, {
+        router[method](url, payload, {
             preserveScroll: true,
             onSuccess: () => {
                 setIsModalOpen(false);
@@ -60,7 +61,7 @@ export default function Suppliers({ suppliers = [] }) {
     };
 
     const headers = [
-        { key: 'nama', label: 'Nama Supplier', render: (row) => <span className="font-semibold text-gray-900">{row.nama}</span> },
+        { key: 'nama', label: 'Nama Supplier', render: (row) => <span className="font-semibold text-gray-900">{String(row.nama || '').toUpperCase()}</span> },
         { key: 'kota', label: 'Kota', render: (row) => row.kota || <span className="text-gray-400">-</span> },
         { key: 'telepon', label: 'Telepon', render: (row) => row.telepon || <span className="text-gray-400">-</span> },
         { key: 'alamat', label: 'Alamat', render: (row) => <span className="text-gray-600">{row.alamat || '-'}</span> },
@@ -137,7 +138,7 @@ export default function Suppliers({ suppliers = [] }) {
                         <div className="space-y-4">
                             <div>
                                 <label className="block text-[11px] font-bold text-gray-500 uppercase tracking-wider mb-1.5">Nama Supplier</label>
-                                <input type="text" value={form.nama} onChange={(e) => setForm({ ...form, nama: e.target.value })} className="w-full px-3.5 py-2.5 border border-gray-200 rounded-xl text-xs font-semibold text-gray-900 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-400 transition-all" placeholder="Nama supplier" />
+                                <input type="text" value={form.nama} onChange={(e) => setForm({ ...form, nama: e.target.value.toUpperCase() })} className="w-full px-3.5 py-2.5 border border-gray-200 rounded-xl text-xs font-semibold text-gray-900 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-400 transition-all" placeholder="Nama supplier" />
                             </div>
                             <div>
                                 <label className="block text-[11px] font-bold text-gray-500 uppercase tracking-wider mb-1.5">Kota</label>
