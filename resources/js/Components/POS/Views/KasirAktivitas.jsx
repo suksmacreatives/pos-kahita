@@ -5,6 +5,7 @@ export default function AktivitasSesiKasir({
     formatRupiah,
     onReprintSales,
     onReprintShift,
+    outletId = null,
 }) {
     const [periodeMakro, setPeriodeMakro] = useState('hari');
     const [statusFilter, setStatusFilter] = useState('all');
@@ -77,36 +78,57 @@ export default function AktivitasSesiKasir({
     // FILTER DATA
     // ----------------------------------------------------
     const dataTersaring = useMemo(() => {
-        const listAman = Array.isArray(sessionHistory) ? sessionHistory : [];
+    const listAman = Array.isArray(sessionHistory) ? sessionHistory : [];
+    const targetOutletId =
+        outletId !== null && outletId !== undefined && outletId !== ''
+            ? String(outletId)
+            : null;
 
-        return listAman.filter((item) => {
-            if (!item) return false;
+    return listAman.filter((item) => {
+        if (!item) return false;
 
-            const tanggalRaw =
-                item.tanggal ||
-                item.created_at ||
-                item.waktu_buka ||
-                item.waktu_buka_raw;
+        if (targetOutletId) {
+            const itemOutletId =
+                item.outlet_id ??
+                item.outletId ??
+                item.outlet?.id ??
+                item.outlet?.outlet_id ??
+                null;
 
-            if (!tanggalRaw) return true;
+            // Jika item punya outlet_id dan tidak cocok dengan outlet aktif, sembunyikan
+            if (itemOutletId === null || itemOutletId === undefined || itemOutletId === '') {
+                return false;
+            }
+            if (String(itemOutletId) !== targetOutletId) {
+                return false;
+            }
+        }
 
-            const tanggalSesi = String(tanggalRaw)
-                .split(' ')[0]
-                .split('T')[0];
+        const tanggalRaw =
+            item.tanggal ||
+            item.created_at ||
+            item.waktu_buka ||
+            item.waktu_buka_raw;
 
-            const cocokTanggal =
-                tanggalSesi >= rangeTanggal.start &&
-                tanggalSesi <= rangeTanggal.end;
+        if (!tanggalRaw) return true;
 
-            const statusSesiSekarang = item.status || 'open';
+        const tanggalSesi = String(tanggalRaw)
+            .split(' ')[0]
+            .split('T')[0];
 
-            const cocokStatus =
-                statusFilter === 'all' ||
-                statusSesiSekarang.toLowerCase() === statusFilter.toLowerCase();
+        const cocokTanggal =
+            tanggalSesi >= rangeTanggal.start &&
+            tanggalSesi <= rangeTanggal.end;
 
-            return cocokTanggal && cocokStatus;
-        });
-    }, [sessionHistory, rangeTanggal, statusFilter]);
+        const statusSesiSekarang = item.status || 'open';
+
+        const cocokStatus =
+            statusFilter === 'all' ||
+            statusSesiSekarang.toLowerCase() === statusFilter.toLowerCase();
+
+        return cocokTanggal && cocokStatus;
+    });
+}, [sessionHistory, rangeTanggal, statusFilter, outletId]);
 
     // ----------------------------------------------------
     // UTILITIES
@@ -194,15 +216,15 @@ export default function AktivitasSesiKasir({
     };
 
     return (
-        <div className="flex-1 flex flex-col h-full bg-[#f4f6f9] overflow-hidden">
+        <div className="flex-1 flex flex-col min-h-full bg-[#f4f6f9]">
             {/* FILTER */}
-            <div className="bg-white px-4 py-3.5 border-b border-slate-200/80 flex-shrink-0 w-full">
-                <div className="flex flex-row items-center justify-between gap-3 w-full">
-                    <div className="flex-1 max-w-[200px]">
+            <div className="bg-white px-4 py-2.5 border-b border-slate-200/80 flex-shrink-0 w-full">
+                <div className="flex flex-row items-center justify-between gap-2.5 w-full">
+                    <div className="w-[160px] flex-shrink-0">
                         <select
                             value={periodeMakro}
                             onChange={(e) => setPeriodeMakro(e.target.value)}
-                            className="bg-white border border-gray-200 rounded-lg px-3 py-2 text-xs font-semibold text-gray-700 focus:outline-none focus:border-[#009664] cursor-pointer w-full"
+                            className="bg-white border border-gray-200 rounded-lg px-2.5 py-1.5 text-xs font-semibold text-gray-700 focus:outline-none focus:border-[#009664] cursor-pointer w-full"
                         >
                             <option value="hari">Hari ini</option>
                             <option value="bulan">Bulan ini</option>
@@ -213,11 +235,11 @@ export default function AktivitasSesiKasir({
                         </select>
                     </div>
 
-                    <div className="flex items-center bg-white border border-gray-200 rounded-lg overflow-hidden h-[36px] min-w-[300px] flex-1 relative">
+                    <div className="flex items-center bg-white border border-gray-200 rounded-lg overflow-hidden h-[34px] flex-1 min-w-0 relative">
                         <button
                             type="button"
                             onClick={() => geserTanggal(-1)}
-                            className="px-3.5 text-xs font-bold text-gray-500 hover:bg-slate-50 active:bg-slate-100 transition border-r border-gray-200 h-full"
+                            className="px-3 text-xs font-bold text-gray-500 hover:bg-slate-50 active:bg-slate-100 transition border-r border-gray-200 h-full"
                             title="Hari sebelumnya"
                         >
                             &lt;
@@ -226,7 +248,7 @@ export default function AktivitasSesiKasir({
                         <button
                             type="button"
                             onClick={() => bukaPickerTanggal('start')}
-                            className={`px-3 text-xs font-semibold transition h-full flex-1 truncate ${
+                            className={`px-2.5 text-xs font-semibold transition h-full flex-1 truncate ${
                                 modeTanggal === 'start'
                                     ? 'bg-emerald-50 text-emerald-700'
                                     : 'text-slate-700 hover:bg-slate-50/70'
@@ -241,7 +263,7 @@ export default function AktivitasSesiKasir({
                         <button
                             type="button"
                             onClick={() => bukaPickerTanggal('end')}
-                            className={`px-3 text-xs font-semibold transition h-full flex-1 truncate ${
+                            className={`px-2.5 text-xs font-semibold transition h-full flex-1 truncate ${
                                 modeTanggal === 'end'
                                     ? 'bg-emerald-50 text-emerald-700'
                                     : 'text-slate-700 hover:bg-slate-50/70'
@@ -271,18 +293,18 @@ export default function AktivitasSesiKasir({
                         <button
                             type="button"
                             onClick={() => geserTanggal(1)}
-                            className="px-3.5 text-xs font-bold text-gray-500 hover:bg-slate-50 active:bg-slate-100 transition border-l border-gray-200 h-full"
+                            className="px-3 text-xs font-bold text-gray-500 hover:bg-slate-50 active:bg-slate-100 transition border-l border-gray-200 h-full"
                             title="Hari berikutnya"
                         >
                             &gt;
                         </button>
                     </div>
 
-                    <div className="flex-1 max-w-[200px]">
+                    <div className="w-[160px] flex-shrink-0">
                         <select
                             value={statusFilter}
                             onChange={(e) => setStatusFilter(e.target.value)}
-                            className="bg-white border border-gray-200 rounded-lg px-3 py-2 text-xs font-semibold text-gray-700 focus:outline-none focus:border-[#009664] cursor-pointer w-full"
+                            className="bg-white border border-gray-200 rounded-lg px-2.5 py-1.5 text-xs font-semibold text-gray-700 focus:outline-none focus:border-[#009664] cursor-pointer w-full"
                         >
                             <option value="all">Semua Status</option>
                             <option value="closed">Selesai</option>
@@ -292,136 +314,139 @@ export default function AktivitasSesiKasir({
                 </div>
             </div>
 
-            {/* TABLE */}
-            <div className="flex-1 overflow-y-auto p-4 md:p-5">
+            {/* TABLE — FULL TANPA SCROLL */}
+            <div className="flex-1 p-3 md:p-4 overflow-visible">
                 <div className="bg-white border border-gray-200 rounded-xl shadow-sm overflow-visible">
-                    <div className="overflow-x-auto">
-                        <table className="w-full text-left border-collapse">
-                            <thead>
-                                <tr className="bg-slate-50/90 border-b border-gray-200 text-[10px] uppercase text-slate-500 font-bold tracking-wider">
-                                    <th className="py-3 px-4">Waktu Buka</th>
-                                    <th className="py-3 px-4">Saldo Awal</th>
-                                    <th className="py-3 px-4">Kasir</th>
-                                    <th className="py-3 px-4">Waktu Tutup</th>
-                                    <th className="py-3 px-4">Saldo Akhir</th>
-                                    <th className="py-3 px-4 text-center w-20">Aksi</th>
-                                </tr>
-                            </thead>
+                    <table className="w-full text-left border-collapse">
+                        <thead>
+                            <tr className="bg-slate-50/90 border-b border-gray-200 text-[10px] uppercase text-slate-500 font-bold tracking-wider">
+                                <th className="py-2.5 px-3.5">Waktu Buka</th>
+                                <th className="py-2.5 px-3.5">Saldo Awal</th>
+                                <th className="py-2.5 px-3.5">Kasir</th>
+                                <th className="py-2.5 px-3.5">Waktu Tutup</th>
+                                <th className="py-2.5 px-3.5">Saldo Akhir</th>
+                                <th className="py-2.5 px-3.5 text-center w-16">Aksi</th>
+                            </tr>
+                        </thead>
 
-                            <tbody className="divide-y divide-gray-100 text-xs text-gray-600 font-medium">
-                                {dataTersaring.map((sesi, index) => {
-                                    const waktuTutupVal =
-                                        sesi.waktuTutup || sesi.waktu_tutup;
-                                    const isOpenDropdown = activeDropdown === index;
+                        <tbody className="divide-y divide-gray-100 text-xs text-gray-600 font-medium">
+                            {dataTersaring.map((sesi, index) => {
+                                const waktuTutupVal =
+                                    sesi.waktuTutup || sesi.waktu_tutup;
+                                const isOpenDropdown = activeDropdown === index;
+                                const flipUp =
+                                    dataTersaring.length > 2 &&
+                                    index >= dataTersaring.length - 2;
 
-                                    return (
-                                        <tr
-                                            key={`${sesi.id || index}-${index}`}
-                                            className="hover:bg-slate-50/70 transition-colors"
-                                        >
-                                            <td className="py-3.5 px-4 text-gray-600 whitespace-nowrap">
-                                                {sesi.waktuBuka || sesi.waktu_buka || '-'}
-                                            </td>
+                                return (
+                                    <tr
+                                        key={`${sesi.id || index}-${index}`}
+                                        className="hover:bg-slate-50/70 transition-colors"
+                                    >
+                                        <td className="py-2.5 px-3.5 text-gray-600 whitespace-nowrap">
+                                            {sesi.waktuBuka || sesi.waktu_buka || '-'}
+                                        </td>
 
-                                            <td className="py-3.5 px-4 font-bold text-gray-800 whitespace-nowrap">
-                                                {renderRupiah(
-                                                    sesi.saldoAwal ?? sesi.saldo_awal ?? 0
-                                                )}
-                                            </td>
+                                        <td className="py-2.5 px-3.5 font-bold text-gray-800 whitespace-nowrap">
+                                            {renderRupiah(
+                                                sesi.saldoAwal ?? sesi.saldo_awal ?? 0
+                                            )}
+                                        </td>
 
-                                            <td className="py-3.5 px-4 font-bold text-[#009664] whitespace-nowrap">
-                                                {sesi.kasir ||
-                                                    sesi.user?.name ||
-                                                    sesi.nama_kasir ||
-                                                    '-'}
-                                            </td>
+                                        <td className="py-2.5 px-3.5 font-bold text-[#009664] whitespace-nowrap">
+                                            {sesi.kasir ||
+                                                sesi.user?.name ||
+                                                sesi.nama_kasir ||
+                                                '-'}
+                                        </td>
 
-                                            <td className="py-3.5 px-4 text-gray-500 whitespace-nowrap">
-                                                {waktuTutupVal || '-'}
-                                            </td>
+                                        <td className="py-2.5 px-3.5 text-gray-500 whitespace-nowrap">
+                                            {waktuTutupVal || '-'}
+                                        </td>
 
-                                            <td className="py-3.5 px-4 font-bold text-gray-800 whitespace-nowrap">
-                                                {waktuTutupVal ? (
-                                                    renderRupiah(
-                                                        sesi.saldoAkhir ??
-                                                            sesi.saldo_akhir ??
-                                                            0
-                                                    )
-                                                ) : (
-                                                    <span className="text-amber-600 bg-amber-50 border border-amber-200/70 px-2 py-0.5 rounded-md text-[10px] font-bold uppercase">
-                                                        Masih Buka
-                                                    </span>
-                                                )}
-                                            </td>
+                                        <td className="py-2.5 px-3.5 font-bold text-gray-800 whitespace-nowrap">
+                                            {waktuTutupVal ? (
+                                                renderRupiah(
+                                                    sesi.saldoAkhir ??
+                                                        sesi.saldo_akhir ??
+                                                        0
+                                                )
+                                            ) : (
+                                                <span className="text-amber-600 bg-amber-50 border border-amber-200/70 px-2 py-0.5 rounded-md text-[10px] font-bold uppercase">
+                                                    Masih Buka
+                                                </span>
+                                            )}
+                                        </td>
 
-                                            <td
-                                                className="py-3 px-4 text-center relative"
-                                                data-sesi-dropdown
-                                            >
-                                                <button
-                                                    type="button"
-                                                    onClick={(e) => {
-                                                        e.stopPropagation();
-                                                        setActiveDropdown(
-                                                            isOpenDropdown ? null : index
-                                                        );
-                                                    }}
-                                                    className={`inline-flex items-center justify-center w-8 h-8 rounded-lg transition ${
-                                                        isOpenDropdown
-                                                            ? 'bg-emerald-50 text-[#009664]'
-                                                            : 'text-slate-500 hover:text-gray-800 hover:bg-slate-100'
-                                                    }`}
-                                                    title="Menu aksi sesi"
-                                                >
-                                                    &#8942;
-                                                </button>
-
-                                                {isOpenDropdown && (
-                                                    <div
-                                                        onClick={(e) => e.stopPropagation()}
-                                                        className="absolute right-4 top-11 w-52 bg-white border border-gray-200 rounded-xl shadow-xl py-1.5 z-40 text-left text-xs"
-                                                    >
-                                                        <button
-                                                            type="button"
-                                                            onClick={() =>
-                                                                handlePilihReprintPenjualan(sesi)
-                                                            }
-                                                            className="w-full px-3.5 py-2.5 text-gray-700 hover:bg-emerald-50 hover:text-[#009664] font-semibold flex items-center gap-2.5 transition"
-                                                        >
-                                                            <span>🧾</span>
-                                                            <span>Reprint Penjualan</span>
-                                                        </button>
-
-                                                        <button
-                                                            type="button"
-                                                            onClick={() =>
-                                                                handlePilihReprintTutupKasir(sesi)
-                                                            }
-                                                            className="w-full px-3.5 py-2.5 text-gray-700 hover:bg-emerald-50 hover:text-[#009664] font-semibold flex items-center gap-2.5 transition"
-                                                        >
-                                                            <span>🖨️</span>
-                                                            <span>Reprint Tutup Kasir</span>
-                                                        </button>
-                                                    </div>
-                                                )}
-                                            </td>
-                                        </tr>
-                                    );
-                                })}
-
-                                {dataTersaring.length === 0 && (
-                                    <tr>
                                         <td
-                                            colSpan="6"
-                                            className="py-12 text-center italic text-slate-400"
+                                            className="py-2 px-3.5 text-center relative"
+                                            data-sesi-dropdown
                                         >
-                                            Tidak ada data aktivitas sesi kasir dalam database pada rentang filter ini.
+                                            <button
+                                                type="button"
+                                                onClick={(e) => {
+                                                    e.stopPropagation();
+                                                    setActiveDropdown(
+                                                        isOpenDropdown ? null : index
+                                                    );
+                                                }}
+                                                className={`inline-flex items-center justify-center w-8 h-8 rounded-lg transition ${
+                                                    isOpenDropdown
+                                                        ? 'bg-emerald-50 text-[#009664]'
+                                                        : 'text-slate-500 hover:text-gray-800 hover:bg-slate-100'
+                                                }`}
+                                                title="Menu aksi sesi"
+                                            >
+                                                &#8942;
+                                            </button>
+
+                                            {isOpenDropdown && (
+                                                <div
+                                                    onClick={(e) => e.stopPropagation()}
+                                                    className={`absolute right-3.5 ${
+                                                        flipUp ? 'bottom-10' : 'top-10'
+                                                    } w-52 bg-white border border-gray-200 rounded-xl shadow-xl py-1.5 z-50 text-left text-xs`}
+                                                >
+                                                    <button
+                                                        type="button"
+                                                        onClick={() =>
+                                                            handlePilihReprintPenjualan(sesi)
+                                                        }
+                                                        className="w-full px-3.5 py-2 text-gray-700 hover:bg-emerald-50 hover:text-[#009664] font-semibold flex items-center gap-2.5 transition"
+                                                    >
+                                                        <span>🧾</span>
+                                                        <span>Reprint Penjualan</span>
+                                                    </button>
+
+                                                    <button
+                                                        type="button"
+                                                        onClick={() =>
+                                                            handlePilihReprintTutupKasir(sesi)
+                                                        }
+                                                        className="w-full px-3.5 py-2 text-gray-700 hover:bg-emerald-50 hover:text-[#009664] font-semibold flex items-center gap-2.5 transition"
+                                                    >
+                                                        <span>🖨️</span>
+                                                        <span>Reprint Tutup Kasir</span>
+                                                    </button>
+                                                </div>
+                                            )}
                                         </td>
                                     </tr>
-                                )}
-                            </tbody>
-                        </table>
-                    </div>
+                                );
+                            })}
+
+                            {dataTersaring.length === 0 && (
+                                <tr>
+                                    <td
+                                        colSpan="6"
+                                        className="py-10 text-center italic text-slate-400"
+                                    >
+                                        Tidak ada data aktivitas sesi kasir dalam database pada rentang filter ini.
+                                    </td>
+                                </tr>
+                            )}
+                        </tbody>
+                    </table>
                 </div>
             </div>
 
