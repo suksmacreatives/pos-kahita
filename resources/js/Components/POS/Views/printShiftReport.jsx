@@ -6,15 +6,38 @@ export default function PrintShiftReport({
     onFinished,
     logoutAfterPrint = true,
 }) {
-
-    const alreadyPrinted = useRef(false);
+    const printedKeyRef = useRef(null);
 
     useEffect(() => {
         if (!data) return;
 
-        if (alreadyPrinted.current) return;
+        const sessionKey = `${data.id ?? "shift"}-${data.closed_at || data.waktu_tutup || ""}-${logoutAfterPrint ? "close" : "reprint"}`;
+        if (printedKeyRef.current === sessionKey) return;
+        printedKeyRef.current = sessionKey;
 
-        alreadyPrinted.current = true;
+        const formatShiftDateTime = (val) => {
+            if (!val) return "-";
+            const str = String(val).trim();
+            // Pertahankan format DD-MM-YYYY HH:mm (tanpa detik) agar sama dengan struk tutup kasir asli
+            if (/^\d{2}-\d{2}-\d{4}\s+\d{2}:\d{2}/.test(str)) {
+                return str.slice(0, 16);
+            }
+            const matchIso = str.match(
+                /^(\d{4})-(\d{2})-(\d{2})[T\s](\d{2}):(\d{2})/
+            );
+            if (matchIso) {
+                const [, yyyy, mm, dd, hh, min] = matchIso;
+                return `${dd}-${mm}-${yyyy} ${hh}:${min}`;
+            }
+            const d = new Date(str.replace(" ", "T"));
+            if (Number.isNaN(d.getTime())) return str;
+            const dd = String(d.getDate()).padStart(2, "0");
+            const mm = String(d.getMonth() + 1).padStart(2, "0");
+            const yyyy = d.getFullYear();
+            const hh = String(d.getHours()).padStart(2, "0");
+            const min = String(d.getMinutes()).padStart(2, "0");
+            return `${dd}-${mm}-${yyyy} ${hh}:${min}`;
+        };
 
         const printToOripos = async () => {
             try {
@@ -23,29 +46,10 @@ export default function PrintShiftReport({
                 console.log("Data:", data);
                 console.log("=================================");
 
-                const row = (label, value, options = {}) => {
-                    const numberValue = Number(value || 0);
-
-                    if (
-                        numberValue === 0 &&
-                        options.showZero !== true
-                    ) {
-                        return null;
-                    }
-
-                    return textRow(
-                        label,
-                        formatRupiah(numberValue),
-                        options.bold === true
-                    );
-                };
-
-                const content = [];
                 // =====================================================
                 // FORMAT BARIS 80MM
                 // Area aman printer 80mm
                 // =====================================================
-
                 const printWidth = 32;
 
                 const textRow = (label, value, bold = false) => {
@@ -70,10 +74,24 @@ export default function PrintShiftReport({
                     };
                 };
 
-                const space = (lines = 1) => ({
-                    type: "feed",
-                    lines,
-                });
+                const row = (label, value, options = {}) => {
+                    const numberValue = Number(value || 0);
+
+                    if (
+                        numberValue === 0 &&
+                        options.showZero !== true
+                    ) {
+                        return null;
+                    }
+
+                    return textRow(
+                        label,
+                        formatRupiah(numberValue),
+                        options.bold === true
+                    );
+                };
+
+                const content = [];
 
                 const savedConfig =
                     localStorage.getItem("master_nota_config");
@@ -81,34 +99,20 @@ export default function PrintShiftReport({
                 const notaConfig = savedConfig
                     ? JSON.parse(savedConfig)
                     : {
-                        namaToko:
-                            "KAHITA BUSANA",
-
+                        namaToko: "KAHITA BUSANA",
                         alamatToko: "",
-
                         telpToko: "",
-
                         showNamaToko: true,
-
                         showAlamat: true,
-
                         showTelp: true,
-
                         showHeaderTerimakasih: true,
-
                         showFooterNote: true,
-
-                        teksTerimakasih:
-                            "Terima Kasih",
-
+                        teksTerimakasih: "Terima Kasih",
                         teksFooterNote: "",
                     };
 
                 // Nama toko
-                if (
-                    notaConfig.showNamaToko &&
-                    notaConfig.namaToko
-                ) {
+                if (notaConfig.showNamaToko && notaConfig.namaToko) {
                     content.push({
                         type: "text",
                         text: notaConfig.namaToko,
@@ -118,10 +122,7 @@ export default function PrintShiftReport({
                 }
 
                 // Alamat
-                if (
-                    notaConfig.showAlamat &&
-                    notaConfig.alamatToko
-                ) {
+                if (notaConfig.showAlamat && notaConfig.alamatToko) {
                     content.push({
                         type: "text",
                         text: notaConfig.alamatToko,
@@ -130,10 +131,7 @@ export default function PrintShiftReport({
                 }
 
                 // Telepon
-                if (
-                    notaConfig.showTelp &&
-                    notaConfig.telpToko
-                ) {
+                if (notaConfig.showTelp && notaConfig.telpToko) {
                     content.push({
                         type: "text",
                         text: notaConfig.telpToko,
@@ -141,14 +139,11 @@ export default function PrintShiftReport({
                     });
                 }
 
-                content.push({
-                    type: "divider",
-                });
+                content.push({ type: "divider" });
 
                 // -----------------------------------------------------
                 // JUDUL
                 // -----------------------------------------------------
-
                 content.push({
                     type: "text",
                     text: "REKAP TUTUP KASIR",
@@ -159,7 +154,6 @@ export default function PrintShiftReport({
                 // -----------------------------------------------------
                 // INFORMASI SHIFT
                 // -----------------------------------------------------
-
                 content.push({
                     type: "text",
                     text: `Kasir : ${data.kasir || "-"}`,
@@ -167,31 +161,22 @@ export default function PrintShiftReport({
 
                 content.push({
                     type: "text",
-                    text: `Buka  : ${data.opened_at || "-"}`,
+                    text: `Buka  : ${formatShiftDateTime(data.opened_at || data.waktu_buka)}`,
                 });
 
                 content.push({
                     type: "text",
-                    text: `Tutup : ${data.closed_at || "-"}`,
+                    text: `Tutup : ${formatShiftDateTime(data.closed_at || data.waktu_tutup)}`,
                 });
 
-                content.push({
-                    type: "divider",
-                });
+                content.push({ type: "divider" });
 
-                const modalAwal = row(
-                    "Modal Awal",
-                    data.starting_cash
-                );
-
+                const modalAwal = row("Modal Awal", data.starting_cash);
                 if (modalAwal) {
                     content.push(modalAwal);
                 }
 
-                content.push({
-                    type: "feed",
-                    lines: 1,
-                });
+                content.push({ type: "feed", lines: 1 });
 
                 const paymentMethods = [
                     ["Tunai", data.tunai],
@@ -204,21 +189,15 @@ export default function PrintShiftReport({
                     const nominal = Number(value || 0);
                     if (nominal > 0) {
                         content.push(
-                            textRow(
-                                label,
-                                formatRupiah(nominal)
-                            )
+                            textRow(label, formatRupiah(nominal))
                         );
                     }
-
                 });
 
-                content.push({
-                    type: "divider",
-                });
+                content.push({ type: "divider" });
 
                 const totalPenjualan = Number(
-                    data.total_penjualan || 0
+                    data.total_penjualan ?? 0
                 );
 
                 content.push(
@@ -229,21 +208,11 @@ export default function PrintShiftReport({
                     )
                 );
 
-                content.push({
-                    type: "divider",
-                });
+                content.push({ type: "divider" });
 
-                const startingCash = Number(
-                    data.starting_cash || 0
-                );
-
-                const tunaiPenjualan = Number(
-                    data.tunai || 0
-                );
-
-                const cashSeharusnya =
-                    startingCash +
-                    tunaiPenjualan;
+                const startingCash = Number(data.starting_cash || 0);
+                const tunaiPenjualan = Number(data.tunai || 0);
+                const cashSeharusnya = startingCash + tunaiPenjualan;
 
                 content.push(
                     textRow(
@@ -268,33 +237,22 @@ export default function PrintShiftReport({
                     0
                 );
 
-                // Pemasukan hanya tampil jika ada
                 if (pemasukan > 0) {
                     content.push(
-                        textRow(
-                            "Pemasukan",
-                            formatRupiah(pemasukan)
-                        )
+                        textRow("Pemasukan", formatRupiah(pemasukan))
                     );
                 }
-                // Pengeluaran hanya tampil jika ada
+
                 if (pengeluaran > 0) {
                     content.push(
-                        textRow(
-                            "Pengeluaran",
-                            formatRupiah(pengeluaran)
-                        )
+                        textRow("Pengeluaran", formatRupiah(pengeluaran))
                     );
                 }
 
                 const cashAktualSistem =
-                    cashSeharusnya +
-                    pemasukan -
-                    pengeluaran;
+                    cashSeharusnya + pemasukan - pengeluaran;
 
-                content.push({
-                    type: "divider",
-                });
+                content.push({ type: "divider" });
 
                 content.push(
                     textRow(
@@ -305,7 +263,7 @@ export default function PrintShiftReport({
                 );
 
                 const cashFisik = Number(
-                    data.physical_cash || 0
+                    data.physical_cash ?? data.saldo_akhir ?? 0
                 );
 
                 content.push(
@@ -316,15 +274,10 @@ export default function PrintShiftReport({
                     )
                 );
 
-                const discrepancy =
-                    cashFisik -
-                    cashAktualSistem;
+                const discrepancy = cashFisik - cashAktualSistem;
 
                 if (discrepancy !== 0) {
-
-                    content.push({
-                        type: "divider",
-                    });
+                    content.push({ type: "divider" });
 
                     const selisihLabel =
                         discrepancy > 0
@@ -338,41 +291,33 @@ export default function PrintShiftReport({
                             true
                         )
                     );
-
                 }
 
-                content.push({
-                    type: "divider",
-                });
+                content.push({ type: "divider" });
 
-                if (Number(data.total_transaksi || 0) > 0) {
-
-                    content.push(
-                        textRow(
-                            "Total Transaksi",
-                            String(data.total_transaksi)
-                        )
+                const products = Array.isArray(data.products) ? data.products : [];
+                const totalTransaksi = Number(data.total_transaksi || 0);
+                const totalItem =
+                    Number(data.total_item || 0) ||
+                    products.reduce(
+                        (sum, item) => sum + Number(item.qty ?? item.quantity ?? 0),
+                        0
                     );
 
-                }
-
-                if (Number(data.total_item || 0) > 0) {
-
+                if (totalTransaksi > 0) {
                     content.push(
-                        textRow(
-                            "Total Item",
-                            String(data.total_item)
-                        )
+                        textRow("Total Transaksi", String(totalTransaksi))
                     );
                 }
-                if (
-                    Array.isArray(data.products) &&
-                    data.products.length > 0
-                ) {
 
-                    content.push({
-                        type: "divider",
-                    });
+                if (totalItem > 0) {
+                    content.push(
+                        textRow("Total Item", String(totalItem))
+                    );
+                }
+
+                if (products.length > 0) {
+                    content.push({ type: "divider" });
 
                     content.push({
                         type: "text",
@@ -381,70 +326,39 @@ export default function PrintShiftReport({
                         bold: true,
                     });
 
-                    data.products.forEach((item) => {
+                    products.forEach((item) => {
+                        const nama = item.nama || item.name || "Produk";
+                        const qty = Number(item.qty ?? item.quantity ?? 0);
 
-                        const nama =
-                            item.nama ||
-                            item.name ||
-                            "Produk";
-
-                        const qty =
-                            Number(item.qty || item.quantity || 0);
-
-                        content.push(
-                            textRow(
-                                nama,
-                                `x${qty}`
-                            )
-                        );
-
+                        content.push(textRow(nama, `x${qty}`));
                     });
                 }
-                content.push({
-                    type: "divider",
-                });
 
-                if (
-                    notaConfig.showHeaderTerimakasih
-                ) {
+                content.push({ type: "divider" });
+
+                if (notaConfig.showHeaderTerimakasih) {
                     content.push({
                         type: "text",
-                        text:
-                            notaConfig.teksTerimakasih ||
-                            "Terima Kasih",
+                        text: notaConfig.teksTerimakasih || "Terima Kasih",
                         align: "center",
                         bold: true,
                     });
                 }
 
-                if (
-                    notaConfig.showFooterNote &&
-                    notaConfig.teksFooterNote
-                ) {
+                if (notaConfig.showFooterNote && notaConfig.teksFooterNote) {
                     content.push({
                         type: "text",
-                        text:
-                            notaConfig.teksFooterNote,
+                        text: notaConfig.teksFooterNote,
                         align: "center",
                     });
                 }
-                    
-                // Feed sebelum potong kertas
-                content.push({
-                    type: "feed",
-                    lines: 2,
-                });
 
-                console.log(
-                    "Mengirim data ke backend proxy..."
-                );
+                content.push({ type: "feed", lines: 2 });
 
-                // KIRIM LANGSUNG KE PRINTER LOKAL (CLEANTER)
+                console.log("Mengirim data ke backend proxy...");
+
                 const controller = new AbortController();
-                const timeoutId = setTimeout(
-                    () => controller.abort(),
-                    5000
-                );
+                const timeoutId = setTimeout(() => controller.abort(), 5000);
 
                 let response;
                 try {
@@ -464,7 +378,11 @@ export default function PrintShiftReport({
                 }
 
                 if (!response.ok) {
-                    throw new Error("Gagal mencetak rekap tutup kasir (Status: " + response.status + ")");
+                    throw new Error(
+                        "Gagal mencetak rekap tutup kasir (Status: " +
+                            response.status +
+                            ")"
+                    );
                 }
 
                 console.log("✅ STRUK TUTUP KASIR BERHASIL DICETAK");
@@ -476,380 +394,22 @@ export default function PrintShiftReport({
                 if (!logoutAfterPrint) {
                     return;
                 }
+            } catch (error) {
+                console.error("PRINT ERROR:", error);
+                printedKeyRef.current = null;
 
-                // changes update struk tutup kasir, jika ingin menampilkan preview struk, silahkan uncomment kode dibawah ini
+                if (onFinished) {
+                    onFinished();
+                }
 
-// console.log("=================================");
-// console.log("PREVIEW REKAP TUTUP KASIR");
-// console.log("DATA BACKEND:", data);
-// console.log("CONTENT:", content);
-// console.log("=================================");
-
-// const previewWindow = window.open("", "_blank");
-
-// if (previewWindow) {
-//     previewWindow.document.write(`
-//         <html>
-//         <head>
-//             <title>Preview Rekap Tutup Kasir</title>
-
-//             <style>
-//                 body {
-//                     background: #f2f2f2;
-//                     font-family: Arial, sans-serif;
-//                     padding: 30px;
-//                 }
-
-//                 .receipt {
-//                     width: 80mm;
-//                     margin: auto;
-//                     padding: 15px;
-//                     background: white;
-//                     box-sizing: border-box;
-//                     font-family: "Courier New", monospace;
-//                     font-size: 12px;
-//                 }
-
-//                 .center {
-//                     text-align: center;
-//                 }
-
-//                 .bold {
-//                     font-weight: bold;
-//                 }
-
-//                 .divider {
-//                     border-top: 1px dashed black;
-//                     margin: 8px 0;
-//                 }
-
-//                 .row {
-//                     display: flex;
-//                     justify-content: space-between;
-//                     gap: 10px;
-//                 }
-
-//                 .label {
-//                     flex: 1;
-//                 }
-
-//                 .value {
-//                     text-align: right;
-//                     white-space: nowrap;
-//                 }
-
-//                 .debug {
-//                     width: 80mm;
-//                     margin: 20px auto;
-//                     padding: 15px;
-//                     background: white;
-//                     box-sizing: border-box;
-//                     font-family: Arial, sans-serif;
-//                 }
-
-//                 pre {
-//                     white-space: pre-wrap;
-//                     word-break: break-word;
-//                 }
-//             </style>
-//         </head>
-
-//         <body>
-
-//             <div class="receipt">
-
-//                 <div class="center bold">
-//                     ${notaConfig.namaToko || "KAHITA BUSANA"}
-//                 </div>
-
-//                 ${
-//                     notaConfig.alamatToko
-//                         ? `<div class="center">
-//                             ${notaConfig.alamatToko}
-//                            </div>`
-//                         : ""
-//                 }
-
-//                 ${
-//                     notaConfig.telpToko
-//                         ? `<div class="center">
-//                             ${notaConfig.telpToko}
-//                            </div>`
-//                         : ""
-//                 }
-
-//                 <div class="divider"></div>
-
-//                 <div class="center bold">
-//                     REKAP TUTUP KASIR
-//                 </div>
-
-//                 <br>
-
-//                 Kasir : ${data.kasir || "-"}<br>
-//                 Buka  : ${data.opened_at || "-"}<br>
-//                 Tutup : ${data.closed_at || "-"}
-
-//                 <div class="divider"></div>
-
-//                 <div class="row">
-//                     <span class="label">Modal Awal</span>
-//                     <span class="value">
-//                         ${formatRupiah(data.starting_cash || 0)}
-//                     </span>
-//                 </div>
-
-//                 <br>
-
-//                 ${
-//                     Number(data.tunai || 0) > 0
-//                         ? `
-//                             <div class="row">
-//                                 <span class="label">Tunai</span>
-//                                 <span class="value">
-//                                     ${formatRupiah(data.tunai)}
-//                                 </span>
-//                             </div>
-//                         `
-//                         : ""
-//                 }
-
-//                 ${
-//                     Number(data.qris || 0) > 0
-//                         ? `
-//                             <div class="row">
-//                                 <span class="label">QRIS</span>
-//                                 <span class="value">
-//                                     ${formatRupiah(data.qris)}
-//                                 </span>
-//                             </div>
-//                         `
-//                         : ""
-//                 }
-
-//                 ${
-//                     Number(data.debit || 0) > 0
-//                         ? `
-//                             <div class="row">
-//                                 <span class="label">Debit</span>
-//                                 <span class="value">
-//                                     ${formatRupiah(data.debit)}
-//                                 </span>
-//                             </div>
-//                         `
-//                         : ""
-//                 }
-
-//                 ${
-//                     Number(data.transfer || 0) > 0
-//                         ? `
-//                             <div class="row">
-//                                 <span class="label">Transfer</span>
-//                                 <span class="value">
-//                                     ${formatRupiah(data.transfer)}
-//                                 </span>
-//                             </div>
-//                         `
-//                         : ""
-//                 }
-
-//                 <div class="divider"></div>
-
-//                 <div class="row bold">
-//                     <span class="label">
-//                         TOTAL PENJUALAN
-//                     </span>
-
-//                     <span class="value">
-//                         ${formatRupiah(
-//                             data.total_penjualan || 0
-//                         )}
-//                     </span>
-//                 </div>
-
-//                 <div class="divider"></div>
-
-//                 ${
-//                     Number(
-//                         data.pemasukan ||
-//                         data.cash_in ||
-//                         0
-//                     ) > 0
-//                         ? `
-//                             <div class="row">
-//                                 <span class="label">
-//                                     Pemasukan
-//                                 </span>
-
-//                                 <span class="value">
-//                                     ${formatRupiah(
-//                                         data.pemasukan ||
-//                                         data.cash_in ||
-//                                         0
-//                                     )}
-//                                 </span>
-//                             </div>
-//                         `
-//                         : ""
-//                 }
-
-//                 ${
-//                     Number(
-//                         data.pengeluaran ||
-//                         data.cash_out ||
-//                         0
-//                     ) > 0
-//                         ? `
-//                             <div class="row">
-//                                 <span class="label">
-//                                     Pengeluaran
-//                                 </span>
-
-//                                 <span class="value">
-//                                     ${formatRupiah(
-//                                         data.pengeluaran ||
-//                                         data.cash_out ||
-//                                         0
-//                                     )}
-//                                 </span>
-//                             </div>
-//                         `
-//                         : ""
-//                 }
-
-//                 <div class="divider"></div>
-
-//                 <div class="row bold">
-//                     <span class="label">
-//                         Cash Aktual Sistem
-//                     </span>
-
-//                     <span class="value">
-//                         ${formatRupiah(
-//                             data.cash_aktual_sistem ||
-//                             data.system_cash ||
-//                             0
-//                         )}
-//                     </span>
-//                 </div>
-
-//                 <div class="row bold">
-//                     <span class="label">
-//                         Cash Fisik
-//                     </span>
-
-//                     <span class="value">
-//                         ${formatRupiah(
-//                             data.physical_cash || 0
-//                         )}
-//                     </span>
-//                 </div>
-
-//                 <div class="divider"></div>
-
-//                 <div class="row">
-//                     <span class="label">
-//                         Total Transaksi
-//                     </span>
-
-//                     <span class="value">
-//                         ${data.total_transaksi || 0}
-//                     </span>
-//                 </div>
-
-//                 <div class="row">
-//                     <span class="label">
-//                         Total Item
-//                     </span>
-
-//                     <span class="value">
-//                         ${data.total_item || 0}
-//                     </span>
-//                 </div>
-
-//                 ${
-//                     Array.isArray(data.products) &&
-//                     data.products.length > 0
-//                         ? `
-//                             <div class="divider"></div>
-
-//                             <div class="center bold">
-//                                 PRODUK TERJUAL
-//                             </div>
-
-//                             <br>
-
-//                             ${data.products.map(item => `
-//                                 <div class="row">
-//                                     <span class="label">
-//                                         ${
-//                                             item.nama ||
-//                                             item.name ||
-//                                             "Produk"
-//                                         }
-//                                     </span>
-
-//                                     <span class="value">
-//                                         x${
-//                                             item.qty ||
-//                                             item.quantity ||
-//                                             0
-//                                         }
-//                                     </span>
-//                                 </div>
-//                             `).join("")}
-//                         `
-//                         : ""
-//                 }
-
-//                 <div class="divider"></div>
-
-//                 ${
-//                     notaConfig.showHeaderTerimakasih
-//                         ? `
-//                             <div class="center bold">
-//                                 ${
-//                                     notaConfig.teksTerimakasih ||
-//                                     "Terima Kasih"
-//                                 }
-//                             </div>
-//                         `
-//                         : ""
-//                 }
-
-//             </div>
-
-//             <div class="debug">
-//                 <strong>
-//                     DEBUG DATA BACKEND
-//                 </strong>
-
-//                 <pre>
-// ${JSON.stringify(data, null, 2)}
-//                 </pre>
-//             </div>
-
-//         </body>
-//         </html>
-//     `);
-
-//     previewWindow.document.close();
-// }
-
-
-                    } catch (error) {
-                    console.error("PRINT ERROR:", error);
-                    alreadyPrinted.current = false;
-
-                    if (onFinished) {
-                        onFinished();
-                    }
+                if (logoutAfterPrint) {
                     window.location.href = "/login";
                 }
-            };
+            }
+        };
 
-            printToOripos();
-        }, [data, formatRupiah, onFinished, logoutAfterPrint]);
+        printToOripos();
+    }, [data, formatRupiah, onFinished, logoutAfterPrint]);
 
-        return null;
-    }
+    return null;
+}

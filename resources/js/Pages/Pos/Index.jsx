@@ -41,6 +41,18 @@ export default function Index({
 }) {
 
      const { props } = usePage();   
+     const currentOutletId = useMemo(() => {
+    if (props?.outlet_id != null) return props.outlet_id;
+    if (props?.outlet?.id != null) return props.outlet.id;
+    if (active_shift_details?.outlet_id != null) return active_shift_details.outlet_id;
+
+    try {
+        const params = new URLSearchParams(window.location.search);
+        return params.get('outlet_id');
+    } catch {
+        return null;
+    }
+}, [props, active_shift_details]);
     // =========================================================
     // STATE
     // =========================================================
@@ -151,6 +163,7 @@ const shiftList = Array.isArray(shiftData)
 setSessionHistory(
     shiftList.map((shift) => ({
         id: shift.id,
+        outlet_id: shift.outlet_id ?? shift.outlet?.id ?? currentOutletId ?? null,
         kasir: shift.kasir || shift.user?.name || shift.nama_kasir || 'Kasir',
         nama_kasir: shift.kasir || shift.user?.name || shift.nama_kasir || 'Kasir',
         opened_at: shift.opened_at || shift.waktu_buka,
@@ -487,38 +500,54 @@ const cetakStrukLangsung = async (transaksiData) => {
 };
 
 const handlePrintHistory = (sale) => {
+    const rawItems = Array.isArray(sale.transaction_items)
+        ? sale.transaction_items
+        : Array.isArray(sale.items)
+        ? sale.items
+        : [];
+
     const transaksiData = {
-        noStruk: sale.invoice_number,
-        subtotal: sale.grand_total || 0,
-        total: sale.grand_total || 0,
-        bayar: sale.grand_total || 0,
-        kembalian: sale.change_amount || 0,
-        metode: sale.payment_method || "TUNAI",
-        discount: sale.discount || 0,
+        noStruk: sale.invoice_number || sale.no_nota || `TRX-${sale.id}`,
+        subtotal: Number(sale.subtotal ?? sale.grand_total ?? sale.total ?? 0),
+        total: Number(sale.grand_total ?? sale.total ?? 0),
+        bayar: Number(sale.paid_amount ?? sale.grand_total ?? sale.total ?? 0),
+        kembalian: Number(sale.change_amount ?? 0),
+        metode: sale.payment_method || sale.metode || "TUNAI",
+        discount: Number(sale.discount ?? 0),
         promoName: sale.promo_name || "",
-        items: (sale.transaction_items || []).map(item => ({
-            name: item.product_name_snapshot,
-            quantity: item.quantity,
-            price: item.price_at_sale,
-            total: item.quantity * item.price_at_sale
-        }))
+        items: rawItems.map((item) => {
+            const qty = Number(item.quantity ?? item.qty ?? 1);
+            const price = Number(item.price_at_sale ?? item.price ?? 0);
+            return {
+                name: item.product_name_snapshot || item.name || item.customName || "Produk",
+                quantity: qty,
+                price,
+                total: qty * price,
+            };
+        }),
     };
+
     cetakStrukLangsung(transaksiData);
 };
 
 const handleReprintShiftSales = (sesi) => {
     const shiftId = sesi?.id;
-    const transaksiSesi = salesHistory.filter((trx) => {
-        const trxShiftId = trx.shift_id ?? trx.shift?.id;
+    const transaksiSesi = (salesHistory || []).filter((trx) => {
+        const trxShiftId =
+            trx.shift_id ??
+            trx.kasir_session_id ??
+            trx.cashier_shift_id ??
+            trx.session_id ??
+            trx.shift?.id;
         return shiftId != null && trxShiftId != null && String(trxShiftId) === String(shiftId);
     });
 
     if (transaksiSesi.length === 0) {
         setAppNotification({
             isOpen: true,
-            type: 'error',
-            title: 'Reprint Gagal',
-            message: 'Transaksi untuk sesi ini tidak ditemukan pada data penjualan yang dimuat.',
+            type: "error",
+            title: "Reprint Gagal",
+            message: "Transaksi untuk sesi ini tidak ditemukan.",
         });
         return;
     }
@@ -934,14 +963,24 @@ const handleProsesBayarFinal = async () => {
         </div>
     </div>
 )}
-{reprintShiftData && (
-    <PrintShiftReport
-        data={reprintShiftData}
-        formatRupiah={formatRupiah}
-        logoutAfterPrint={false}
-        onFinished={() => setReprintShiftData(null)}
-    />
-)}
+
+            {shiftReport && (
+                <PrintShiftReport
+                    data={shiftReport}
+                    formatRupiah={formatRupiah}
+                    logoutAfterPrint={true}
+                    onFinished={() => setShiftReport(null)}
+                />
+            )}
+
+            {reprintShiftData && (
+                <PrintShiftReport
+                    data={reprintShiftData}
+                    formatRupiah={formatRupiah}
+                    logoutAfterPrint={false}
+                    onFinished={() => setReprintShiftData(null)}
+                />
+            )}
 
             <div className="flex-1 flex overflow-hidden relative w-full h-full">
                 <SidebarPos isOpen={isSidebarOpen} onClose={() => setIsSidebarOpen(false)}  onOpen={() => setIsSidebarOpen(true)} activeMenu={activeMenu} setActiveMenu={handleSetActiveMenu} isSessionOpen={isSessionOpen} onTutupKasir={() => setShowModalTutup(true)} />
@@ -963,7 +1002,8 @@ const handleProsesBayarFinal = async () => {
                             <KasirAktivitas
                                 sessionHistory={sessionHistory}
                                 formatRupiah={formatRupiah}
-                                onReprintShift={(sesi) => setReprintShiftData(sesi)}
+                                outletId={currentOutletId}
+                                onReprintShift={(sesi) => setReprintShiftData(normalizeShiftReportPayload(sesi))}
                                 onReprintSales={handleReprintShiftSales}
                             />
                         )}
