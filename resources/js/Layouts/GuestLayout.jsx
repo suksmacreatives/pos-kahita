@@ -7,7 +7,7 @@ export default function GuestLayout({ children }) {
             <div>
                 <Link href="/">
                     <img
-                        src="/icons/logo-kahita-wide.png"
+                        src="/icons/logolazz.png"
                         alt="Kahita Busana"
                         className="w-72 h-auto"
                     />

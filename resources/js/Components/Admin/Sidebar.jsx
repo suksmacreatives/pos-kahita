@@ -266,7 +266,7 @@ export default function Sidebar({ isOpen, onClose }) {
                             </div>
                             <div>
                                 <span className="font-semibold text-gray-900 text-base leading-none block">
-                                    Kahita Busana POS
+                                    POS LAZZ HELMET
                                 </span>
                                 <span className="text-[10px] text-gray-400 font-medium tracking-wide uppercase mt-0.5 block">
                                     {isScoped ? 'Admin Outlet' : (isGudang ? 'Admin Gudang' : 'HQ Admin')}
