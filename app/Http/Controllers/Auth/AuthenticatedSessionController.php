@@ -54,6 +54,10 @@ class AuthenticatedSessionController extends Controller
             }
 
             $request->session()->regenerate();
+            $user = Auth::user();
+            if ($user && $user->role === 'gudang') {
+                return redirect()->route('admin.inventory.gudang');
+            }
             return redirect()->intended(route('dashboard'));
         }
 

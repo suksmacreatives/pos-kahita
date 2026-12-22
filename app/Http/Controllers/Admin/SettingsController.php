@@ -101,6 +101,9 @@ class SettingsController extends Controller
     public function storeAkun(StoreAkunRequest $request)
     {
         $data = $request->validated();
+        if (($data['role'] ?? null) !== 'cashier') {
+            $data['outlet_id'] = null;
+        }
         if ($request->user()->outlet_id) {
             $data['outlet_id'] = $request->user()->outlet_id;
         }
@@ -120,11 +123,19 @@ class SettingsController extends Controller
 
     public function updateAkun(int $id, UpdateAkunRequest $request)
     {
-        $user = $this->akunService->update($id, $request->validated());
-
-        if ($request->user()->outlet_id) {
-            abort_if($user->outlet_id !== $request->user()->outlet_id, 403);
+        $data = $request->validated();
+        if (($data['role'] ?? null) !== 'cashier') {
+            $data['outlet_id'] = null;
         }
+
+        $target = \App\Models\User::findOrFail($id);
+        if ($request->user()->outlet_id) {
+            abort_if($target->outlet_id !== $request->user()->outlet_id, 403);
+            $data['outlet_id'] = $request->user()->outlet_id;
+        }
+
+        $user = $this->akunService->update($id, $data);
+        $user = $this->akunService->update($id, $data);
 
         $this->logService->log(
             userId: $request->user()->id,
@@ -132,8 +143,9 @@ class SettingsController extends Controller
             modul: 'Akun',
             targetId: (string) $user->id,
             targetLabel: $user->name,
-            detail: ['sebelum' => [], 'sesudah' => $request->validated()],
+            detail: ['sebelum' => [], 'sesudah' => $data],
         );
+
 
         return back()->with('success', 'Perubahan akun disimpan');
     }

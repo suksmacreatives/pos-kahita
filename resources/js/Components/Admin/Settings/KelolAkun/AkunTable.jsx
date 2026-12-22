@@ -25,6 +25,7 @@ export default function AkunTable({ data, onEdit, onDetail, onToggleStatus, onSu
         if (!role) return null;
         const colors = {
             admin: 'bg-blue-100 text-blue-800',
+            gudang: 'bg-emerald-100 text-emerald-800',
             cashier: 'bg-amber-100 text-amber-800'
         };
         return <span className={`px-2.5 py-0.5 rounded-full text-xs font-medium capitalize ${colors[roleId] || 'bg-gray-100 text-gray-800'}`}>{role.label}</span>;

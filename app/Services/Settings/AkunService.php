@@ -130,6 +130,7 @@ class AkunService
     {
         return [
             ['id' => 'admin', 'label' => 'Admin', 'color' => 'blue', 'deskripsi' => 'Akses penuh ke semua fitur'],
+            ['id' => 'gudang', 'label' => 'Admin Gudang', 'color' => 'emerald', 'deskripsi' => 'Produk, kategori, supplier, dan inventory gudang'],
             ['id' => 'cashier', 'label' => 'Kasir', 'color' => 'amber', 'deskripsi' => 'Transaksi kasir saja'],
         ];
     }
@@ -154,6 +155,7 @@ class AkunService
             'total' => $all->count(),
             'aktif' => $all->where('status', 'aktif')->count(),
             'kasir' => $all->where('role', 'cashier')->count(),
+            'gudang' => $all->where('role', 'gudang')->count(),
             'nonaktif_suspended' => $all->where('status', '!=', 'aktif')->count(),
         ];
     }

@@ -3,7 +3,7 @@ import { createPortal } from 'react-dom';
 import { X, Search } from "lucide-react";
 import VariantTableGrid from "./VariantTableGrid";
 
-export default function FormPenerimaanModal({ open, onClose, onSubmit, warehouseProducts = [], processing = false }) {
+export default function FormPenerimaanModal({ open, onClose, onSubmit, warehouseProducts = [], suppliers = [], processing = false }) {
   const [supplierNama, setSupplierNama] = useState("");
   const [tanggalPO, setTanggalPO] = useState(new Date().toISOString().split("T")[0]);
   const [tanggalEstimasi, setTanggalEstimasi] = useState("");
@@ -104,7 +104,20 @@ export default function FormPenerimaanModal({ open, onClose, onSubmit, warehouse
             <div className="grid grid-cols-3 gap-4">
               <div>
                 <label className="text-xs font-bold text-gray-500 uppercase block mb-1.5">Supplier *</label>
-                <input type="text" required placeholder="Nama supplier..." className="w-full px-3 py-2 border border-gray-200 rounded-xl text-xs focus:border-emerald-500 outline-none" value={supplierNama} onChange={e => setSupplierNama(e.target.value)} />
+                <select
+                  required
+                  className="w-full px-3 py-2 border border-gray-200 rounded-xl text-xs focus:border-emerald-500 outline-none bg-white"
+                  value={supplierNama}
+                  onChange={e => setSupplierNama(e.target.value)}
+                >
+                  <option value="">Pilih supplier...</option>
+                  {suppliers.map((s) => (
+                    <option key={s.id} value={s.nama}>{s.nama}{s.kota ? ` - ${s.kota}` : ''}</option>
+                  ))}
+                </select>
+                {suppliers.length === 0 && (
+                  <p className="text-[10px] text-amber-600 mt-1">Belum ada data supplier. Tambahkan di menu Supplier.</p>
+                )}
               </div>
               <div>
                 <label className="text-xs font-bold text-gray-500 uppercase block mb-1.5">Tgl. PO *</label>

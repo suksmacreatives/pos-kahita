@@ -45,7 +45,7 @@ export default function AkunFormModal({ isOpen, mode, data, onClose, onSave, rol
             const next = { ...prev, [name]: value };
             // Auto reset outlet logic
             if (name === 'role') {
-                if (value === 'admin') {
+                if (value === 'admin' || value === 'gudang') {
                     next.outlet_id = '';
                 } else if (prev.outlet_id === '') {
                     next.outlet_id = outletList[0]?.id || '';
@@ -130,7 +130,7 @@ export default function AkunFormModal({ isOpen, mode, data, onClose, onSave, rol
         setFormData(prev => {
             const next = { ...prev, [name]: value };
             if (name === 'role') {
-                if (value === 'admin') {
+                if (value === 'admin' || value === 'gudang') {
                     next.outlet_id = '';
                 } else if (prev.outlet_id === '') {
                     next.outlet_id = outletList[0]?.id || '';
@@ -245,15 +245,15 @@ export default function AkunFormModal({ isOpen, mode, data, onClose, onSave, rol
                                 <div className="relative" ref={outletRef}>
                                     <button
                                         type="button"
-                                        onClick={() => formData.role !== 'admin' && setIsOutletOpen(!isOutletOpen)}
+                                        onClick={() => formData.role !== 'admin' && formData.role !== 'gudang' && setIsOutletOpen(!isOutletOpen)}
                                         className="flex items-center justify-between w-full rounded-lg border border-gray-300 px-3 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 disabled:bg-gray-100 disabled:text-gray-500"
-                                        style={{ pointerEvents: formData.role === 'admin' ? 'none' : 'auto', opacity: formData.role === 'admin' ? 0.5 : 1 }}
+                                        style={{ pointerEvents: (formData.role === 'admin' || formData.role === 'gudang') ? 'none' : 'auto', opacity: (formData.role === 'admin' || formData.role === 'gudang') ? 0.5 : 1 }}
                                     >
                                         <span className="truncate text-gray-700 font-medium">{formData.outlet_id ? (outletList.find(o => o.id === formData.outlet_id)?.name || formData.outlet_id) : 'Semua Outlet'}</span>
                                         <ChevronDown className={`w-4 h-4 text-gray-400 transition-transform ${isOutletOpen ? 'rotate-180' : ''}`} />
                                     </button>
                                     {errors.outlet_id && <p className="text-xs text-red-500 mt-1">{errors.outlet_id}</p>}
-                                    {isOutletOpen && formData.role !== 'admin' && (
+                                    {isOutletOpen && formData.role !== 'admin' && formData.role !== 'gudang' && (
                                         <ul className="absolute left-0 mt-1 w-full bg-white border border-gray-200 rounded-xl shadow-lg z-40 py-1 text-sm">
                                             <li
                                                 onClick={() => { handleSelect('outlet_id', ''); setIsOutletOpen(false); }}

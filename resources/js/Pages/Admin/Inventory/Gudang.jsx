@@ -376,6 +376,7 @@ function Gudang() {
         onClose={handleCloseModal}
         onSubmit={handlePenerimaanSubmit}
         warehouseProducts={produkStok}
+        suppliers={suppliers}
         processing={processing}
       />
       <FormDistribusiModal

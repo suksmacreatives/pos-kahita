@@ -34,7 +34,7 @@ export default function Settings() {
     const promos = props.promos || [];
     const logs = props.logs || [];
     const notifications = props.notifications || { data: [], links: [] };
-    const akunStats = props.akun_stats || { total: 0, aktif: 0, kasir: 0, nonaktif_suspended: 0 };
+    const akunStats = props.akun_stats || { total: 0, aktif: 0, kasir: 0, gudang: 0, nonaktif_suspended: 0 };
     const promoStats = props.promo_stats || { total: 0, aktif: 0, hampir_habis: 0, total_terpakai: 0 };
     const logStats = props.log_stats || { total_hari_ini: 0, login_hari_ini: 0, gagal_hari_ini: 0, user_teraktif: { nama: 'Tidak ada', count: 0 } };
     const notifStats = props.notif_stats || { total: 0, unread: 0, hari_ini: 0, danger: 0, warning: 0 };
@@ -207,7 +207,7 @@ export default function Settings() {
                     </div>
                     <div className="bg-white rounded-2xl p-5 border border-gray-100 shadow-sm flex items-center gap-4">
                         <div className="w-12 h-12 rounded-xl bg-amber-50 flex items-center justify-center text-amber-600"><ShoppingBag size={24} /></div>
-                        <div><div className="text-2xl font-bold text-gray-900 leading-none">{akunStats.kasir}</div><div className="text-xs text-gray-500 mt-1 font-medium">Role kasir</div></div>
+                        <div><div className="text-2xl font-bold text-gray-900 leading-none">{akunStats.kasir + (akunStats.gudang || 0)}</div><div className="text-xs text-gray-500 mt-1 font-medium">Kasir & gudang</div></div>
                     </div>
                     <div className="bg-white rounded-2xl p-5 border border-gray-100 shadow-sm flex items-center gap-4">
                         <div className="w-12 h-12 rounded-xl bg-red-50 flex items-center justify-center text-red-600"><UserX size={24} /></div>

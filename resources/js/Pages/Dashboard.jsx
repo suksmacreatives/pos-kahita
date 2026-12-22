@@ -37,7 +37,7 @@ export default function Dashboard({ auth, users, outlets }) {
 
     // Otomatis bersihkan/sesuaikan outlet_id jika admin mengubah pilihan role staf
     useEffect(() => {
-        if (data.role === 'admin') {
+        if (data.role === 'admin' || data.role === 'gudang') {
             setData('outlet_id', '');
         }
     }, [data.role]);
@@ -87,7 +87,7 @@ export default function Dashboard({ auth, users, outlets }) {
                 }
             } else {
                 delete next[name];
-                if (name === 'role' && value === 'admin') delete next.outlet_id;
+                if (name === 'role' && (value === 'admin' || value === 'gudang')) delete next.outlet_id;
             }
             return next;
         });
@@ -180,9 +180,10 @@ export default function Dashboard({ auth, users, outlets }) {
                                     <select 
                                         value={data.role} 
                                         onChange={e => handleFieldChange('role', e.target.value)} 
-                                        className="w-full mt-1 border-gray-300 rounded-md shadow-sm focus:ring-emerald-500"
+                                        className="mt-1 block w-full border-gray-300 focus:border-indigo-500 focus:ring-indigo-500 rounded-md shadow-sm text-sm"
                                     >
                                         <option value="cashier">Kasir (Akses POS Cabang)</option>
+                                        <option value="gudang">Admin Gudang (Produk, Kategori, Supplier, Inventory Gudang)</option>
                                         <option value="admin">Admin (Akses Dashboard Pusat)</option>
                                     </select>
                                     <InputError message={localErrors.role || errors.role} className="mt-1" />
@@ -284,7 +285,7 @@ export default function Dashboard({ auth, users, outlets }) {
                                                         <div className="text-xs text-gray-400 font-medium capitalize">{user.role}</div>
                                                     </td>
                                                     <td className="px-4 py-3 text-emerald-700 font-medium">
-                                                        {user.role === 'admin' ? '🌐 HQ / Manajemen Pusat' : (user.outlet ? `🏪 ${user.outlet.name}` : '⚠️ Belum Ada Cabang')}
+                                                        {user.role === 'admin' ? 'HQ / Manajemen Pusat' : (user.role === 'gudang' ? 'HQ / Gudang' : (user.outlet ? user.outlet.name : 'Belum Ada Cabang'))}
                                                     </td>
                                                     <td className="px-4 py-3 text-center space-x-3">
                                                         <button onClick={() => startEdit(user)} className="text-emerald-600 font-bold hover:underline">Edit</button>
