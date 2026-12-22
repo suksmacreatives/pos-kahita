@@ -155,6 +155,18 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::patch('/admin/inventory/gudang/penerimaan/{purchaseOrder}/batal', [InventoryGudangController::class, 'cancelPurchaseOrder'])->name('admin.inventory.gudang.penerimaan.batal');
         Route::patch('/admin/inventory/gudang/distribusi/{distributionOrder}/batal', [InventoryGudangController::class, 'cancelDistributionOrder'])->name('admin.inventory.gudang.distribusi.batal');
         Route::patch('/admin/inventory/gudang/retur/{supplierReturn}/batal', [InventoryGudangController::class, 'cancelReturSupplier'])->name('admin.inventory.gudang.retur.batal');
+
+        // --- SUB-MENU: INVENTORY / OUTLET & ONLINE SHOP ---
+        Route::get('/admin/inventory/outlet', [OutletInventoryController::class, 'index'])->name('admin.inventory.outlet');
+        Route::get('/admin/inventory/online-shop', [InventoryGudangController::class, 'indexOnlineShop'])->name('admin.inventory.online-shop');
+        Route::post('/admin/inventory/outlet/penerimaan/{distributionOrder}/konfirmasi', [OutletInventoryController::class, 'konfirmasiTerima'])->name('admin.inventory.outlet.penerimaan.konfirmasi');
+        Route::post('/admin/inventory/outlet/transfer', [OutletInventoryController::class, 'storeTransfer'])->name('admin.inventory.outlet.transfer');
+        Route::patch('/admin/inventory/outlet/transfer/{id}/terima', [OutletInventoryController::class, 'konfirmasiTerimaTransfer'])->name('admin.inventory.outlet.transfer.terima');
+        Route::delete('/admin/inventory/outlet/transfer/{id}', [OutletInventoryController::class, 'cancelTransfer'])->name('admin.inventory.outlet.transfer.cancel');
+        Route::post('/admin/inventory/outlet/retur', [OutletInventoryController::class, 'storeReturGudang'])->name('admin.inventory.outlet.retur');
+        Route::delete('/admin/inventory/outlet/retur/{id}', [OutletInventoryController::class, 'cancelRetur'])->name('admin.inventory.outlet.retur.cancel');
+        Route::post('/admin/inventory/outlet/opname', [OutletInventoryController::class, 'storeOpname'])->name('admin.inventory.outlet.opname');
+        Route::post('/admin/inventory/outlet/opname/{id}/selesai', [OutletInventoryController::class, 'submitOpname'])->name('admin.inventory.outlet.opname.selesai');
     });
 
     Route::middleware(['role:admin'])->group(function () {
@@ -224,16 +236,6 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::get('/admin/inventory/mutation', function () {
             return Inertia::render('Admin/Placeholder', ['title' => 'Mutasi Barang']);
         })->name('admin.inventory.mutation');
-        Route::get('/admin/inventory/outlet', [OutletInventoryController::class, 'index'])->name('admin.inventory.outlet');
-        Route::get('/admin/inventory/online-shop', [InventoryGudangController::class, 'indexOnlineShop'])->name('admin.inventory.online-shop');
-        Route::post('/admin/inventory/outlet/penerimaan/{distributionOrder}/konfirmasi', [OutletInventoryController::class, 'konfirmasiTerima'])->name('admin.inventory.outlet.penerimaan.konfirmasi');
-        Route::post('/admin/inventory/outlet/transfer', [OutletInventoryController::class, 'storeTransfer'])->name('admin.inventory.outlet.transfer');
-        Route::patch('/admin/inventory/outlet/transfer/{id}/terima', [OutletInventoryController::class, 'konfirmasiTerimaTransfer'])->name('admin.inventory.outlet.transfer.terima');
-        Route::delete('/admin/inventory/outlet/transfer/{id}', [OutletInventoryController::class, 'cancelTransfer'])->name('admin.inventory.outlet.transfer.cancel');
-        Route::post('/admin/inventory/outlet/retur', [OutletInventoryController::class, 'storeReturGudang'])->name('admin.inventory.outlet.retur');
-        Route::delete('/admin/inventory/outlet/retur/{id}', [OutletInventoryController::class, 'cancelRetur'])->name('admin.inventory.outlet.retur.cancel');
-        Route::post('/admin/inventory/outlet/opname', [OutletInventoryController::class, 'storeOpname'])->name('admin.inventory.outlet.opname');
-        Route::post('/admin/inventory/outlet/opname/{id}/selesai', [OutletInventoryController::class, 'submitOpname'])->name('admin.inventory.outlet.opname.selesai');
 
         // --- SUB-MENU: SETTINGS ---
         Route::prefix('/admin/settings')->name('admin.settings.')->group(function () {
