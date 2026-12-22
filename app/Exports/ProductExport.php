@@ -32,7 +32,7 @@ class ProductExport
 
         // Title
         $r = 1;
-        $sheet->setCellValue("A{$r}", 'KATALOG PRODUK - KAHITA BUSANA');
+        $sheet->setCellValue("A{$r}", 'KATALOG PRODUK - ' . strtoupper(config('app.name')));
         $sheet->mergeCells("A{$r}:{$lastCol}{$r}");
         $sheet->getStyle("A{$r}")->applyFromArray([
             'font' => ['bold' => true, 'size' => 13, 'color' => ['rgb' => '059669']],

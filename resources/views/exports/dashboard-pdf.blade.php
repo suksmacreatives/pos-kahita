@@ -303,7 +303,7 @@
     <div class="header-left">
         <img src="{{ $logo }}" alt="Logo" style="height:8mm;max-width:30mm;">
         <div>
-            <div class="title-text">Kahita Busana</div>
+            <div class="title-text">{{ config('app.name') }}</div>
         </div>
     </div>
     <div class="header-right">
@@ -313,7 +313,7 @@
 </div>
 
 <div class="footer">
-    Laporan Dashboard — POS Kahita Busana
+    Laporan Dashboard — {{ config('app.name') }}
     <span class="page-number">Hal. <span class="pageNumber"></span></span>
 </div>
 

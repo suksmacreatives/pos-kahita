@@ -1,5 +1,5 @@
 import Sidebar from '@/Components/Admin/Sidebar';
-import { Head, useForm, router } from '@inertiajs/react';
+import { Head, useForm, router, usePage } from '@inertiajs/react';
 import InputError from '@/Components/InputError';
 import InputLabel from '@/Components/InputLabel';
 import PrimaryButton from '@/Components/PrimaryButton';
@@ -10,6 +10,7 @@ import toast from 'react-hot-toast';
 import ConfirmDialog from '@/Components/Admin/ConfirmDialog';
 
 export default function Dashboard({ auth, users, outlets }) {
+    const { app } = usePage().props;
     const [isEditing, setIsEditing] = useState(false);
     const [editId, setEditId] = useState(null);
     const [localErrors, setLocalErrors] = useState({});
@@ -153,7 +154,7 @@ export default function Dashboard({ auth, users, outlets }) {
             <main className="flex-1 flex flex-col overflow-hidden">
                 <header className="bg-white shadow-sm p-4 flex justify-between items-center z-10 pl-14 lg:pl-4">
                     <h2 className="font-bold text-xl text-gray-800">Manajemen Staf & Outlet</h2>
-                    <div className="text-sm text-gray-500">Pusat Kendali Kahita</div>
+                    <div className="text-sm text-gray-500">Pusat Kendali {app?.name || ''}</div>
                 </header>
 
                 <div className="p-6 overflow-y-auto h-full">

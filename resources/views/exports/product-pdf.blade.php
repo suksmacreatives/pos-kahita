@@ -105,7 +105,7 @@
     @endforeach
 
     <div class="footer">
-        Katalog digenerate otomatis dari sistem POS Kahita Busana
+        Katalog digenerate otomatis dari sistem {{ config('app.name') }}
     </div>
 </body>
 </html>

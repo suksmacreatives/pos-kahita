@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { createPortal } from 'react-dom';
-import { Head, router } from '@inertiajs/react';
+import { Head, router, usePage } from '@inertiajs/react';
 import toast from 'react-hot-toast';
 import AdminLayout from '@/Layouts/AdminLayout';
 import DataTable from '@/Components/Admin/DataTable';
@@ -15,6 +15,7 @@ import {
 } from 'lucide-react';
 
 export default function Categories({ categories, outlets }) {
+    const { app } = usePage().props;
     const [isModalOpen, setIsModalOpen] = useState(false);
     const [editingCategory, setEditingCategory] = useState(null);
     const [deleteTarget, setDeleteTarget] = useState(null);
@@ -152,7 +153,7 @@ export default function Categories({ categories, outlets }) {
                         Kategori Produk
                     </h1>
                     <p className="text-xs font-semibold text-gray-400 mt-1.5">
-                        Kelola kategori produk Kahita Busana
+                        Kelola kategori produk{app?.name ? ` ${app.name}` : ''}
                     </p>
                 </div>
                 <button

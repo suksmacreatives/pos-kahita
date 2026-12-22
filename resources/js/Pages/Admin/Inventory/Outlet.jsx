@@ -31,6 +31,7 @@ import ConfirmDialog from '@/Components/Admin/ConfirmDialog';
 function OutletInventory() {
   const { outlet: selectedOutlet, setOutlet } = useFilter();
   const { props } = usePage();
+  const appName = props.app?.name;
   const {
     auth = {},
     outletStok = {},
@@ -100,7 +101,7 @@ function OutletInventory() {
     if (selectedOutlet === 'all') {
       return {
         title: 'Inventory Semua Outlet',
-        sub: 'Monitoring stock level gabungan dan perbandingan antar outlet Kahita Busana.',
+        sub: `Monitoring stock level gabungan dan perbandingan antar outlet${appName ? ` ${appName}` : ''}.`,
         color: 'emerald'
       };
     }

@@ -144,7 +144,7 @@
                 if ($vSize !== '') { $vParts[] = 'Size: '.$vSize; }
             @endphp
             <div class="label">
-                <div class="brand">Kahita Busana</div>
+                <div class="brand">{{ config('app.name') }}</div>
                 <div class="name">{{ $label['name'] }}</div>
                 @if ($vParts)
                     <div class="variant">{{ implode(' | ', $vParts) }}</div>

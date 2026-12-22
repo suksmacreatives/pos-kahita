@@ -9,6 +9,7 @@ import OutletGrid from '@/Components/Admin/Outlets/Index/OutletGrid';
 import OutletFormModal from '@/Components/Admin/Outlets/Index/OutletFormModal';
 
 export default function OutletIndex({ outlets, stats }) {
+    const { app } = usePage().props;
     const [outletList, setOutletList] = useState(outlets || []);
     const [isFormOpen, setFormOpen] = useState(false);
 
@@ -66,7 +67,7 @@ export default function OutletIndex({ outlets, stats }) {
                     <h1 className="text-2xl font-extrabold text-gray-900 tracking-tight flex items-center gap-2">
                         <Store className="w-7 h-7 text-emerald-500" /> Manajemen Outlet
                     </h1>
-                    <p className="text-sm text-gray-500 mt-1 font-medium">{totalAktif} outlet aktif · Kahita Busana</p>
+                    <p className="text-sm text-gray-500 mt-1 font-medium">{totalAktif} outlet aktif{app?.name ? ` · ${app.name}` : ''}</p>
                 </div>
 
                 <button 

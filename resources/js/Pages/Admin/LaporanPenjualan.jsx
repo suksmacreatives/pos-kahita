@@ -1,5 +1,5 @@
 import React, { useState, useMemo, useEffect } from 'react';
-import { Head } from '@inertiajs/react';
+import { Head, usePage } from '@inertiajs/react';
 import AdminLayout from '@/Layouts/AdminLayout';
 import { BarChart3, Store, CreditCard, XCircle, CornerUpLeft, Printer, X } from 'lucide-react';
 import { subDays } from 'date-fns';
@@ -30,6 +30,8 @@ import {
 const useFilter = () => ({ outlet: 'Semua Outlet', period: '7 hari terakhir' });
 
 export default function LaporanPenjualan() {
+    const { app } = usePage().props;
+    const appName = app?.name;
     const { outlet: contextOutlet, period: contextPeriod } = useFilter();
 
     // State Lokal
@@ -100,7 +102,7 @@ export default function LaporanPenjualan() {
 
     return (
         <div className="min-h-screen bg-[#F8FAFC]">
-            <Head title="Laporan Penjualan - Kahita Busana" />
+            <Head title={`Laporan Penjualan${appName ? ` - ${appName}` : ''}`} />
 
             {/* Header */}
             <div className="bg-white border-b border-gray-200 px-6 py-4">
@@ -110,7 +112,7 @@ export default function LaporanPenjualan() {
                             Dashboard <span className="mx-2">›</span> Laporan <span className="mx-2">›</span> <span className="text-gray-900 font-medium">Penjualan</span>
                         </div>
                         <h1 className="text-2xl font-bold text-gray-900">Laporan Penjualan</h1>
-                        <p className="text-sm text-gray-500 mt-1">Kahita Busana — Analisis & Rekap Transaksi</p>
+                        <p className="text-sm text-gray-500 mt-1">{appName ? `${appName} — ` : ''}Analisis & Rekap Transaksi</p>
                     </div>
                     <div className="flex items-center space-x-3">
                         <button 

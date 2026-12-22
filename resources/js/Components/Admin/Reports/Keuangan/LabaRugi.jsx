@@ -1,7 +1,9 @@
 import React from 'react';
+import { usePage } from '@inertiajs/react';
 import { TrendingUp, TrendingDown, Minus, Info } from 'lucide-react';
 
 export default function LabaRugi({ laba_rugi }) {
+  const { app } = usePage().props;
   const d = laba_rugi || {};
 
   const formatRupiah = (val) => {
@@ -67,7 +69,7 @@ export default function LabaRugi({ laba_rugi }) {
       <div className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
         <div className="p-6 border-b border-gray-100 bg-gradient-to-r from-gray-50 to-white">
           <h3 className="text-xl font-bold text-gray-900">Laporan Laba Rugi</h3>
-          <p className="text-sm text-gray-500 mt-1">Kahita Busana — Income Statement Summary</p>
+          <p className="text-sm text-gray-500 mt-1">{app?.name ? `${app.name} — ` : ''}Income Statement Summary</p>
         </div>
 
         <div className="p-4">

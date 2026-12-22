@@ -99,7 +99,7 @@ class ReportsController extends Controller
                 'periode_label' => $this->getPeriodeLabel($dari, $sampai),
             ],
             'outlet_list'  => $outlets,
-            'page_title'   => 'Laporan - Kahita Busana',
+            'page_title'   => 'Laporan - ' . config('app.name'),
         ]);
     }
 

@@ -45,7 +45,7 @@ class DashboardExcelExport
         $spreadsheet = new Spreadsheet();
         $spreadsheet->getProperties()
             ->setTitle('Dashboard Export')
-            ->setCreator('POS Kahita Busana');
+            ->setCreator(config('app.name'));
 
         $this->buildExecutiveSheet($spreadsheet);
         $this->buildDistribusiSheet($spreadsheet);

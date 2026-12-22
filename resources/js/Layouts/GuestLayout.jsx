@@ -1,14 +1,15 @@
 import ApplicationLogo from "@/Components/ApplicationLogo";
-import { Link } from "@inertiajs/react";
+import { Link, usePage } from "@inertiajs/react";
 
 export default function GuestLayout({ children }) {
+    const { app } = usePage().props;
     return (
         <div className="flex min-h-screen flex-col items-center bg-gray-100 pt-6 sm:justify-center sm:pt-0">
             <div>
                 <Link href="/">
                     <img
                         src="/icons/logolazz.png"
-                        alt="Kahita Busana"
+                        alt={app?.name || "Aplikasi"}
                         className="w-72 h-auto"
                     />
                 </Link>

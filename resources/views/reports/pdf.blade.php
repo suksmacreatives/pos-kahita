@@ -125,7 +125,7 @@
     @endif
 
     <div class="footer">
-        Laporan ini digenerate secara otomatis dari sistem POS Kahita Busana
+        Laporan ini digenerate secara otomatis dari sistem {{ config('app.name') }}
     </div>
 </body>
 </html>

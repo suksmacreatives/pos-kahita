@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useMemo } from 'react';
-import { Head, router } from '@inertiajs/react';
+import { Head, router, usePage } from '@inertiajs/react';
 import toast from 'react-hot-toast';
 import AdminLayout from '@/Layouts/AdminLayout';
 import { useFilter } from '@/Context/FilterContext';
@@ -19,6 +19,7 @@ import ProductDetailDrawer from '@/Components/Admin/Products/ProductDetailDrawer
 import ProductFormModal from '@/Components/Admin/Products/ProductFormModal';
 
 export default function Products({ products: initialProducts, outlets, categories }) {
+  const { app } = usePage().props;
   const { outlet } = useFilter();
 
   const [products, setProducts] = useState(initialProducts || []);
@@ -155,7 +156,7 @@ export default function Products({ products: initialProducts, outlets, categorie
             Manajemen Produk
           </h1>
           <p className="text-xs font-semibold text-gray-400 mt-1.5">
-            Kelola produk Kahita Busana
+            Kelola produk{app?.name ? ` ${app.name}` : ''}
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">

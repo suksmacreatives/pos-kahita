@@ -113,7 +113,7 @@ class DashboardController extends Controller
         }
 
         $pdf = Pdf::loadView('exports.dashboard-pdf', [
-            'title' => 'Laporan Dashboard - Kahita Busana',
+            'title' => 'Laporan Dashboard - ' . config('app.name'),
             'data' => $data,
             'dari' => $dari,
             'sampai' => $sampai,

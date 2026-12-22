@@ -138,7 +138,7 @@ class ProductController extends Controller
         }
 
         $pdf = Pdf::loadView('exports.product-pdf', [
-            'title' => 'Katalog Produk - Kahita Busana',
+            'title' => 'Katalog Produk - ' . config('app.name'),
             'products' => $collection,
             'totalProduk' => $totalProduk,
             'totalVarian' => $totalVarian,
@@ -209,7 +209,7 @@ class ProductController extends Controller
         }
 
         return response()->view('prints.barcode-label', [
-            'title' => 'Label Barcode - Kahita Busana',
+            'title' => 'Label Barcode - ' . config('app.name'),
             'labels' => collect($labels),
             'include_price' => $includePrice,
             'label_size' => $labelSize,

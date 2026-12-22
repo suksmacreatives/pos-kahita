@@ -93,7 +93,7 @@ const SidebarDropdown = ({ item, currentUrl, checkActive }) => {
 // === KOMPONEN UTAMA SIDEBAR ===
 export default function Sidebar({ isOpen, onClose }) {
     const { url } = usePage();
-    const { auth } = usePage().props;
+    const { auth, app } = usePage().props;
     const user = auth?.user;
     const isScoped = !!user?.outlet_id;
     const isGudang = user?.role === 'gudang';
@@ -143,15 +143,15 @@ export default function Sidebar({ isOpen, onClose }) {
                     ),
                     pattern: /^\/admin\/inventory\/gudang/,
                 }]),
-                ...(!isGudang ? [{
+                {
                     label: "Outlet",
                     href: getRoute(
                         "admin.inventory.outlet",
                         "/admin/inventory/outlet",
                     ),
                     pattern: /^\/admin\/inventory\/outlet/,
-                }] : []),
-                ...(isScoped || isGudang ? [] : [{
+                },
+                ...(isScoped ? [] : [{
                     label: "Online Shop",
                     href: getRoute(
                         "admin.inventory.online-shop",
@@ -266,7 +266,7 @@ export default function Sidebar({ isOpen, onClose }) {
                             </div>
                             <div>
                                 <span className="font-semibold text-gray-900 text-base leading-none block">
-                                    POS LAZZ HELMET
+                                    {app?.name || 'POS'}
                                 </span>
                                 <span className="text-[10px] text-gray-400 font-medium tracking-wide uppercase mt-0.5 block">
                                     {isScoped ? 'Admin Outlet' : (isGudang ? 'Admin Gudang' : 'HQ Admin')}

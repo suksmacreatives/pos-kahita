@@ -110,7 +110,8 @@ function ReportsContent({ kategori, sub, data, filters, isLoading }) {
 }
 
 export default function Reports() {
-  const { kategori, sub, data, filters, outlet_list } = usePage().props;
+  const { kategori, sub, data, filters, outlet_list, app } = usePage().props;
+  const appName = app?.name;
 
   const activeKategori = kategori || KATEGORI_DEFAULT;
   const activeSub = sub || SUB_DEFAULT;
@@ -166,7 +167,7 @@ export default function Reports() {
 
   return (
     <div className="min-h-screen">
-      <Head title={`${subLabel} - Laporan ${categoryLabel} - Kahita Busana`} />
+      <Head title={`${subLabel} - Laporan ${categoryLabel}${appName ? ` - ${appName}` : ''}`} />
 
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6">
         <div>
@@ -180,7 +181,7 @@ export default function Reports() {
             <span className="text-emerald-600 font-bold">{subLabel}</span>
           </div>
           <h1 className="text-xl md:text-2xl font-black text-gray-900 tracking-tight leading-none">Laporan {categoryLabel}</h1>
-          <p className="text-xs font-semibold text-gray-400 mt-1.5">Kahita Busana — {subLabel}</p>
+          <p className="text-xs font-semibold text-gray-400 mt-1.5">{appName ? `${appName} — ` : ''}{subLabel}</p>
         </div>
         <div className="flex items-center gap-2">
           <ExportButton routeName="admin.reports.export" params={{ ...currentFilters, kategori: activeKategori, sub: activeSub }} showPrint />

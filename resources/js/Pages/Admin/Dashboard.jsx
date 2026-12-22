@@ -1,5 +1,5 @@
 import React, { useEffect } from 'react';
-import { router } from '@inertiajs/react';
+import { router, usePage } from '@inertiajs/react';
 import AdminLayout from '@/Layouts/AdminLayout';
 import { useFilter } from '@/Context/FilterContext';
 
@@ -28,6 +28,7 @@ import {
 } from 'lucide-react';
 
 export default function Dashboard({ dashboard }) {
+  const { app } = usePage().props;
   const { outlet, period } = useFilter();
 
   const d = dashboard || {};
@@ -111,7 +112,7 @@ export default function Dashboard({ dashboard }) {
       {/* 1. Welcoming Title Header */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-          <h1 className="text-xl md:text-2xl font-black text-gray-900 tracking-tight leading-none">Ringkasan Bisnis Kahita</h1>
+          <h1 className="text-xl md:text-2xl font-black text-gray-900 tracking-tight leading-none">Ringkasan Bisnis{app?.name ? ` ${app.name}` : ''}</h1>
           <p className="text-xs font-semibold text-gray-400 mt-2">
             Pemantauan multi-outlet dan aktivitas gudang secara langsung
           </p>
