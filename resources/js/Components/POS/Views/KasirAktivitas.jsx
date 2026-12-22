@@ -5,17 +5,21 @@ export default function AktivitasSesiKasir({
     formatRupiah,
     onReprintSales,
     onReprintShift,
+    onRangeChange,
     outletId = null,
 }) {
     const [periodeMakro, setPeriodeMakro] = useState('hari');
     const [statusFilter, setStatusFilter] = useState('all');
 
     const hariIniStr = useMemo(() => {
-        const now = new Date();
-        const year = now.getFullYear();
-        const month = String(now.getMonth() + 1).padStart(2, '0');
-        const day = String(now.getDate()).padStart(2, '0');
-        return `${year}-${month}-${day}`;
+        const parts = new Intl.DateTimeFormat('en-US', {
+            timeZone: 'Asia/Makassar',
+            year: 'numeric',
+            month: '2-digit',
+            day: '2-digit',
+        }).formatToParts(new Date());
+        const ambil = (type) => parts.find((p) => p.type === type)?.value;
+        return `${ambil('year')}-${ambil('month')}-${ambil('day')}`;
     }, []);
 
     const toYMD = (dateObj) => {
@@ -44,21 +48,26 @@ export default function AktivitasSesiKasir({
     const [selectedSesi, setSelectedSesi] = useState(null);
 
     useEffect(() => {
-        const kini = new Date();
+        const kini = parseLocalYMD(hariIniStr);
 
         if (periodeMakro === 'hari') {
-            const hariIni = toYMD(kini);
-            setRangeTanggal({ start: hariIni, end: hariIni });
+            setRangeTanggal({ start: hariIniStr, end: hariIniStr });
         } else if (periodeMakro === 'bulan') {
             const awalBulan = new Date(kini.getFullYear(), kini.getMonth(), 1);
-            setRangeTanggal({ start: toYMD(awalBulan), end: toYMD(kini) });
+            setRangeTanggal({ start: toYMD(awalBulan), end: hariIniStr });
         } else if (periodeMakro === 'tahun') {
             const awalTahun = new Date(kini.getFullYear(), 0, 1);
-            setRangeTanggal({ start: toYMD(awalTahun), end: toYMD(kini) });
+            setRangeTanggal({ start: toYMD(awalTahun), end: hariIniStr });
         }
 
         setModeTanggal(null);
-    }, [periodeMakro]);
+    }, [periodeMakro, hariIniStr]);
+
+    useEffect(() => {
+        if (typeof onRangeChange === 'function') {
+            onRangeChange({ dari: rangeTanggal.start, sampai: rangeTanggal.end });
+        }
+    }, [rangeTanggal.start, rangeTanggal.end, onRangeChange]);
 
     // Tutup dropdown saat klik di luar menu
     useEffect(() => {
@@ -105,9 +114,10 @@ export default function AktivitasSesiKasir({
         }
 
         const tanggalRaw =
+            item.opened_at ||
+            item.waktu_buka ||
             item.tanggal ||
             item.created_at ||
-            item.waktu_buka ||
             item.waktu_buka_raw;
 
         if (!tanggalRaw) return true;
@@ -144,9 +154,13 @@ export default function AktivitasSesiKasir({
         setPeriodeMakro('custom');
         const ref = mode === 'start' ? startDateInputRef : endDateInputRef;
         if (ref.current) {
-            if (typeof ref.current.showPicker === 'function') {
-                ref.current.showPicker();
-            } else {
+            try {
+                if (typeof ref.current.showPicker === 'function') {
+                    ref.current.showPicker();
+                } else {
+                    ref.current.click();
+                }
+            } catch (e) {
                 ref.current.click();
             }
         }
@@ -229,7 +243,7 @@ export default function AktivitasSesiKasir({
                             <option value="hari">Hari ini</option>
                             <option value="bulan">Bulan ini</option>
                             <option value="tahun">Tahun ini</option>
-                            <option value="custom" disabled>
+                            <option value="custom">
                                 Rentang Kustom
                             </option>
                         </select>

@@ -497,12 +497,33 @@ class ShiftController extends Controller
     // ==========================================================
     // RIWAYAT SHIFT
     // ==========================================================
-    public function riwayatShiftHariIni()
+    public function riwayatShiftHariIni(Request $request)
     {
-        $riwayat = CashRegisterShift::whereDate(
-                'created_at',
-                Carbon::today()
-            )
+        $validated = $request->validate([
+            'dari'   => ['nullable', 'date_format:Y-m-d'],
+            'sampai' => ['nullable', 'date_format:Y-m-d'],
+        ]);
+
+        $today = Carbon::now('Asia/Makassar')->toDateString();
+        $dari = $validated['dari'] ?? $today;
+        $sampai = $validated['sampai'] ?? $today;
+
+        if ($sampai < $dari) {
+            return response()->json(
+                ['message' => 'Tanggal akhir harus setelah atau sama dengan tanggal awal.'],
+                422
+            );
+        }
+
+        $outletId = $request->user()->outlet_id;
+
+        if (blank($outletId)) {
+            return response()->json([]);
+        }
+
+        $riwayat = CashRegisterShift::where('outlet_id', $outletId)
+            ->whereDate('opened_at', '>=', $dari)
+            ->whereDate('opened_at', '<=', $sampai)
             ->with('user:id,name')
             ->orderBy('opened_at', 'desc')
             ->get();
