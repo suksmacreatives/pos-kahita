@@ -140,6 +140,40 @@ export default function AktivitasSesiKasir({
     });
 }, [sessionHistory, rangeTanggal, statusFilter, outletId]);
 
+    const itemsPerPage = 10;
+    const maxTombolHalaman = 10;
+    const [currentPage, setCurrentPage] = useState(1);
+
+    useEffect(() => {
+        setCurrentPage(1);
+        setActiveDropdown(null);
+    }, [rangeTanggal.start, rangeTanggal.end, statusFilter, outletId]);
+
+    const totalPages = Math.max(1, Math.ceil(dataTersaring.length / itemsPerPage));
+    const safePage = Math.min(currentPage, totalPages);
+
+    const dataHalaman = useMemo(
+        () => dataTersaring.slice((safePage - 1) * itemsPerPage, safePage * itemsPerPage),
+        [dataTersaring, safePage]
+    );
+
+    const mulaiHalaman = Math.max(
+        1,
+        Math.min(
+            safePage - Math.ceil(maxTombolHalaman / 2) + 1,
+            totalPages - maxTombolHalaman + 1
+        )
+    );
+    const daftarHalaman = Array.from(
+        { length: Math.min(maxTombolHalaman, totalPages) },
+        (_, i) => mulaiHalaman + i
+    );
+
+    const pindahHalaman = (halaman) => {
+        setActiveDropdown(null);
+        setCurrentPage(Math.max(1, Math.min(halaman, totalPages)));
+    };
+
     // ----------------------------------------------------
     // UTILITIES
     // ----------------------------------------------------
@@ -344,13 +378,13 @@ export default function AktivitasSesiKasir({
                         </thead>
 
                         <tbody className="divide-y divide-gray-100 text-xs text-gray-600 font-medium">
-                            {dataTersaring.map((sesi, index) => {
+                            {dataHalaman.map((sesi, index) => {
                                 const waktuTutupVal =
                                     sesi.waktuTutup || sesi.waktu_tutup;
                                 const isOpenDropdown = activeDropdown === index;
                                 const flipUp =
-                                    dataTersaring.length > 2 &&
-                                    index >= dataTersaring.length - 2;
+                                    dataHalaman.length > 2 &&
+                                    index >= dataHalaman.length - 2;
 
                                 return (
                                     <tr
@@ -449,7 +483,7 @@ export default function AktivitasSesiKasir({
                                 );
                             })}
 
-                            {dataTersaring.length === 0 && (
+                            {dataHalaman.length === 0 && (
                                 <tr>
                                     <td
                                         colSpan="6"
@@ -461,6 +495,59 @@ export default function AktivitasSesiKasir({
                             )}
                         </tbody>
                     </table>
+
+                    {dataTersaring.length > 0 && (
+                        <div className="flex flex-wrap items-center justify-between gap-2 px-3.5 py-2.5 border-t border-gray-100 bg-slate-50/60 text-xs text-gray-500 rounded-b-xl">
+                            <span>
+                                Menampilkan{' '}
+                                <b className="text-gray-700">
+                                    {(safePage - 1) * itemsPerPage + 1}
+                                </b>
+                                {' – '}
+                                <b className="text-gray-700">
+                                    {Math.min(safePage * itemsPerPage, dataTersaring.length)}
+                                </b>{' '}
+                                dari <b className="text-gray-700">{dataTersaring.length}</b> sesi
+                            </span>
+
+                            <div className="flex items-center gap-1">
+                                <button
+                                    type="button"
+                                    onClick={() => pindahHalaman(safePage - 1)}
+                                    disabled={safePage === 1}
+                                    className="px-2.5 h-7 rounded-lg border border-gray-200 bg-white text-xs font-bold text-gray-500 hover:bg-slate-50 disabled:opacity-40 disabled:hover:bg-white transition cursor-pointer"
+                                    title="Halaman sebelumnya"
+                                >
+                                    &lt;
+                                </button>
+
+                                {daftarHalaman.map((halaman) => (
+                                    <button
+                                        key={halaman}
+                                        type="button"
+                                        onClick={() => pindahHalaman(halaman)}
+                                        className={`min-w-[28px] h-7 px-1.5 rounded-lg text-xs font-bold transition cursor-pointer ${
+                                            safePage === halaman
+                                                ? 'bg-[#009664] text-white shadow-sm'
+                                                : 'bg-white border border-gray-200 text-gray-600 hover:bg-slate-50'
+                                        }`}
+                                    >
+                                        {halaman}
+                                    </button>
+                                ))}
+
+                                <button
+                                    type="button"
+                                    onClick={() => pindahHalaman(safePage + 1)}
+                                    disabled={safePage === totalPages}
+                                    className="px-2.5 h-7 rounded-lg border border-gray-200 bg-white text-xs font-bold text-gray-500 hover:bg-slate-50 disabled:opacity-40 disabled:hover:bg-white transition cursor-pointer"
+                                    title="Halaman berikutnya"
+                                >
+                                    &gt;
+                                </button>
+                            </div>
+                        </div>
+                    )}
                 </div>
             </div>
 
