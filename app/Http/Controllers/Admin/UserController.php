@@ -34,8 +34,8 @@ class UserController extends Controller
         $request->validate([
             'name'      => 'required|string|max:255|unique:users,name',
             'password'  => 'required|string|min:6',
-            'role'      => 'required|in:admin,cashier',
-            // Jika role kasir, outlet_id WAJIB diisi. Jika admin, BOLEH dikosongkan (HQ)
+            'role'      => 'required|in:admin,cashier,gudang',
+            // Jika role kasir, outlet_id WAJIB diisi. Jika admin/gudang, BOLEH dikosongkan (HQ)
             'outlet_id' => $request->role === 'cashier' ? 'required|exists:outlets,id' : 'nullable|exists:outlets,id',
         ]);
 
@@ -57,7 +57,7 @@ class UserController extends Controller
     {
         $request->validate([
             'name'      => 'required|string|max:255|unique:users,name,' . $user->id,
-            'role'      => 'required|in:admin,cashier',
+            'role'      => 'required|in:admin,cashier,gudang',
             'password'  => 'nullable|string|min:6',
             'outlet_id' => $request->role === 'cashier' ? 'required|exists:outlets,id' : 'nullable|exists:outlets,id',
         ]);

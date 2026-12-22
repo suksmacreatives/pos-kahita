@@ -9,16 +9,13 @@ use Illuminate\Support\Facades\Auth;
 
 class RoleMiddleware
 {
-    public function handle(Request $request, Closure $next, string $role): Response
+    public function handle(Request $request, Closure $next, string ...$roles): Response
     {
-        // 1. Jika user belum login sama sekali, paksa ke halaman login
         if (!Auth::check()) {
             return redirect()->route('login');
         }
 
-        // 2. Jika sudah login tapi role-nya TIDAK COCOK dengan yang diminta rute:
-        // Berikan respons abort 403 (Forbidden), JANGAN di-redirect ke /dashboard agar tidak loop!
-        if (Auth::user()->role !== $role) {
+        if (!in_array(Auth::user()->role, $roles, true)) {
             abort(403, 'Anda tidak memiliki hak akses ke halaman ini.');
         }
 

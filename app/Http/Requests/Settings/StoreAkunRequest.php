@@ -18,7 +18,7 @@ class StoreAkunRequest extends FormRequest
             'email' => 'required|email|unique:users,email',
             'password' => 'required|string|min:6',
             'telp' => 'nullable|string|max:20',
-            'role' => 'required|in:admin,cashier',
+            'role' => 'required|in:admin,cashier,gudang',
             'outlet_id' => 'nullable|exists:outlets,id',
             'status' => 'required|in:aktif,nonaktif',
             'foto_color' => 'nullable|string|max:9',

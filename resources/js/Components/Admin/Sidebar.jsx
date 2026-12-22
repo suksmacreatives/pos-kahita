@@ -96,6 +96,7 @@ export default function Sidebar({ isOpen, onClose }) {
     const { auth } = usePage().props;
     const user = auth?.user;
     const isScoped = !!user?.outlet_id;
+    const isGudang = user?.role === 'gudang';
 
     const getRoute = (name, fallback) => {
         try {
@@ -106,12 +107,12 @@ export default function Sidebar({ isOpen, onClose }) {
     };
 
     const menuItems = [
-        {
+        ...(!isGudang ? [{
             label: "Dashboard",
             icon: LayoutDashboard,
             href: getRoute("admin.dashboard.index", "/admin/dashboard"),
             pattern: /^\/admin\/dashboard/,
-        },
+        }] : []),
         {
             label: "Products",
             icon: Shirt,
@@ -142,15 +143,15 @@ export default function Sidebar({ isOpen, onClose }) {
                     ),
                     pattern: /^\/admin\/inventory\/gudang/,
                 }]),
-                {
+                ...(!isGudang ? [{
                     label: "Outlet",
                     href: getRoute(
                         "admin.inventory.outlet",
                         "/admin/inventory/outlet",
                     ),
                     pattern: /^\/admin\/inventory\/outlet/,
-                },
-                ...(isScoped ? [] : [{
+                }] : []),
+                ...(isScoped || isGudang ? [] : [{
                     label: "Online Shop",
                     href: getRoute(
                         "admin.inventory.online-shop",
@@ -160,13 +161,13 @@ export default function Sidebar({ isOpen, onClose }) {
                 }]),
             ],
         },
-        ...(isScoped ? [] : [{
+        ...(!isScoped && !isGudang ? [{
             label: "Outlets",
             icon: Store,
             href: getRoute("admin.outlets.index", "/admin/outlets"),
             pattern: /^\/admin\/outlets/,
-        }]),
-        {
+        }] : []),
+        ...(!isGudang ? [{
             label: "Reports",
             icon: BarChart3,
             children: [
@@ -196,8 +197,8 @@ export default function Sidebar({ isOpen, onClose }) {
                     pattern: /kategori=keuangan/,
                 },
             ],
-        },
-        {
+        }] : []),
+        ...(!isGudang ? [{
             label: "Settings",
             icon: Settings,
             children: [
@@ -222,7 +223,7 @@ export default function Sidebar({ isOpen, onClose }) {
                     pattern: /tab=notifikasi/,
                 },
             ],
-        },
+        }] : []),
     ];
 
     const checkActive = (item) => {
@@ -268,7 +269,7 @@ export default function Sidebar({ isOpen, onClose }) {
                                     Kahita Busana POS
                                 </span>
                                 <span className="text-[10px] text-gray-400 font-medium tracking-wide uppercase mt-0.5 block">
-                                    {isScoped ? 'Admin Outlet' : 'HQ Admin'}
+                                    {isScoped ? 'Admin Outlet' : (isGudang ? 'Admin Gudang' : 'HQ Admin')}
                                 </span>
                             </div>
                         </Link>

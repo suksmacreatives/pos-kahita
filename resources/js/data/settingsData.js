@@ -20,6 +20,20 @@ export const roles = [
         }
     },
     {
+        id: 'gudang',
+        label: 'Admin Gudang',
+        color: 'emerald',
+        deskripsi: 'Produk, kategori, supplier, dan inventory gudang',
+        permissions: {
+            dashboard: { view: false, edit: false },
+            products: { view: true, edit: true },
+            inventory: { view: true, edit: true },
+            transactions: { view: false, void: false, refund: false },
+            reports: { view: false, export: false },
+            settings: { view: false, edit: false }
+        }
+    },
+    {
         id: 'cashier',
         label: 'Kasir',
         color: 'amber',

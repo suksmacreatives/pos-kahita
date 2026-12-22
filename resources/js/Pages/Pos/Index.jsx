@@ -1,4 +1,4 @@
-import React, { useState, useMemo, useEffect } from 'react';
+import React, { useState, useMemo, useEffect, useCallback, useRef } from 'react';
 import { Head, useForm, router, usePage } from '@inertiajs/react';
 import SidebarPos from '@/Components/POS/SidebarPos';
 
@@ -44,6 +44,7 @@ export default function Index({
      const currentOutletId = useMemo(() => {
     if (props?.outlet_id != null) return props.outlet_id;
     if (props?.outlet?.id != null) return props.outlet.id;
+    if (props?.auth?.user?.outlet_id != null) return props.auth.user.outlet_id;
     if (active_shift_details?.outlet_id != null) return active_shift_details.outlet_id;
 
     try {
@@ -152,53 +153,70 @@ export default function Index({
     }
 );
 
-            const shiftResponse = await fetch(route('pos.riwayat-shift'));
-const shiftData = await shiftResponse.json();
-const shiftList = Array.isArray(shiftData)
-    ? shiftData
-    : Array.isArray(shiftData?.data)
-    ? shiftData.data
-    : [];
-
-setSessionHistory(
-    shiftList.map((shift) => ({
-        id: shift.id,
-        outlet_id: shift.outlet_id ?? shift.outlet?.id ?? currentOutletId ?? null,
-        kasir: shift.kasir || shift.user?.name || shift.nama_kasir || 'Kasir',
-        nama_kasir: shift.kasir || shift.user?.name || shift.nama_kasir || 'Kasir',
-        opened_at: shift.opened_at || shift.waktu_buka,
-        closed_at: shift.closed_at || shift.waktu_tutup,
-        waktu_buka: shift.opened_at || shift.waktu_buka,
-        waktu_tutup: shift.closed_at || shift.waktu_tutup,
-        starting_cash: shift.starting_cash ?? shift.saldo_awal ?? 0,
-        saldo_awal: shift.starting_cash ?? shift.saldo_awal ?? 0,
-        physical_cash: shift.physical_cash ?? shift.saldo_akhir ?? 0,
-        saldo_akhir: shift.physical_cash ?? shift.saldo_akhir ?? 0,
-        selisih: shift.discrepancy ?? shift.selisih ?? 0,
-        status: shift.status,
-        created_at: shift.created_at,
-        tunai: shift.tunai ?? shift.cash_sales ?? 0,
-        qris: shift.qris ?? shift.qris_sales ?? 0,
-        debit: shift.debit ?? shift.debit_sales ?? 0,
-        transfer: shift.transfer ?? shift.transfer_sales ?? 0,
-        total_penjualan:
-            shift.total_penjualan ??
-            Number(shift.system_cash || 0) + Number(shift.non_cash_total || 0),
-        pemasukan: shift.pemasukan ?? shift.cash_in ?? shift.total_pemasukan ?? 0,
-        pengeluaran:
-            shift.pengeluaran ??
-            shift.cash_out ??
-            shift.pengeluaran_umum ??
-            shift.total_pengeluaran ??
-            0,
-        total_transaksi: shift.total_transaksi ?? shift.transactions?.length ?? 0,
-        total_item: shift.total_item ?? 0,
-        products: Array.isArray(shift.products) ? shift.products : [],
-        omset: Number(shift.system_cash || 0) + Number(shift.starting_cash || 0),
-    }))
-);
         } catch (err) { console.error('Gagal load sidebar:', err); } finally { setLoadingSidebar(false); }
     };
+
+    const sessionRequestIdRef = useRef(0);
+
+    const fetchSessionHistory = useCallback(async ({ dari, sampai }) => {
+        const requestId = ++sessionRequestIdRef.current;
+        try {
+            const shiftResponse = await fetch(
+                route('pos.riwayat-shift', { dari, sampai }),
+                { headers: { Accept: 'application/json' } }
+            );
+            if (!shiftResponse.ok) return;
+
+            const shiftData = await shiftResponse.json();
+            if (requestId !== sessionRequestIdRef.current) return;
+
+            const shiftList = Array.isArray(shiftData)
+                ? shiftData
+                : Array.isArray(shiftData?.data)
+                ? shiftData.data
+                : [];
+
+            setSessionHistory(
+                shiftList.map((shift) => ({
+                    id: shift.id,
+                    outlet_id: shift.outlet_id ?? shift.outlet?.id ?? currentOutletId ?? null,
+                    kasir: shift.kasir || shift.user?.name || shift.nama_kasir || 'Kasir',
+                    nama_kasir: shift.kasir || shift.user?.name || shift.nama_kasir || 'Kasir',
+                    opened_at: shift.opened_at || shift.waktu_buka,
+                    closed_at: shift.closed_at || shift.waktu_tutup,
+                    waktu_buka: shift.opened_at || shift.waktu_buka,
+                    waktu_tutup: shift.closed_at || shift.waktu_tutup,
+                    starting_cash: shift.starting_cash ?? shift.saldo_awal ?? 0,
+                    saldo_awal: shift.starting_cash ?? shift.saldo_awal ?? 0,
+                    physical_cash: shift.physical_cash ?? shift.saldo_akhir ?? 0,
+                    saldo_akhir: shift.physical_cash ?? shift.saldo_akhir ?? 0,
+                    selisih: shift.discrepancy ?? shift.selisih ?? 0,
+                    status: shift.status,
+                    created_at: shift.created_at,
+                    tunai: shift.tunai ?? shift.cash_sales ?? 0,
+                    qris: shift.qris ?? shift.qris_sales ?? 0,
+                    debit: shift.debit ?? shift.debit_sales ?? 0,
+                    transfer: shift.transfer ?? shift.transfer_sales ?? 0,
+                    total_penjualan:
+                        shift.total_penjualan ??
+                        Number(shift.system_cash || 0) + Number(shift.non_cash_total || 0),
+                    pemasukan: shift.pemasukan ?? shift.cash_in ?? shift.total_pemasukan ?? 0,
+                    pengeluaran:
+                        shift.pengeluaran ??
+                        shift.cash_out ??
+                        shift.pengeluaran_umum ??
+                        shift.total_pengeluaran ??
+                        0,
+                    total_transaksi: shift.total_transaksi ?? shift.transactions?.length ?? 0,
+                    total_item: shift.total_item ?? 0,
+                    products: Array.isArray(shift.products) ? shift.products : [],
+                    omset: Number(shift.system_cash || 0) + Number(shift.starting_cash || 0),
+                }))
+            );
+        } catch (err) {
+            console.error('Gagal load riwayat shift:', err);
+        }
+    }, [currentOutletId]);
 
     useEffect(() => { loadSidebarData(); }, []);
 
@@ -1003,7 +1021,8 @@ const handleProsesBayarFinal = async () => {
                                 sessionHistory={sessionHistory}
                                 formatRupiah={formatRupiah}
                                 outletId={currentOutletId}
-                                onReprintShift={(sesi) => setReprintShiftData(normalizeShiftReportPayload(sesi))}
+                                onRangeChange={fetchSessionHistory}
+                                onReprintShift={(sesi) => setReprintShiftData(sesi)}
                                 onReprintSales={handleReprintShiftSales}
                             />
                         )}

@@ -42,7 +42,10 @@ Route::get('/dashboard', function () {
         abort(403, 'Akun kasir Anda belum ditugaskan di outlet mana pun. Hubungi Admin Pusat.');
     }
 
-    // Admin masuk ke Dashboard Utama terlebih dahulu
+    if ($user->role === 'gudang') {
+        return redirect()->route('admin.inventory.gudang');
+    }
+
     return redirect()->route('admin.dashboard.index');
 })->middleware(['auth', 'verified'])->name('dashboard');
 
@@ -108,18 +111,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
         ->name('absensi.pulang');
 
     // AREA ADMIN
-    Route::middleware(['role:admin'])->group(function () {
-
-        // --- MENU 1: DASHBOARD UTAMA ---
-        Route::get('/admin/dashboard', [DashboardController::class, 'index'])->name('admin.dashboard.index');
-        Route::post('/admin/dashboard/export', [DashboardController::class, 'export'])->name('admin.dashboard.export');
-
-        // --- MENU 2: KELOLA STAF & AKUN ---
-        Route::get('/admin/staff', [UserController::class, 'index'])->name('admin.staff.index');
-        Route::post('/admin/cashier', [UserController::class, 'storeCashier'])->name('admin.cashier.store');
-        Route::patch('/admin/user/{user}', [UserController::class, 'updateUser'])->name('admin.user.update');
-        Route::delete('/admin/user/{user}', [UserController::class, 'destroyUser'])->name('admin.user.destroy');
-
+    Route::middleware(['role:admin,gudang'])->group(function () {
         // --- MENU 3: MASTER PRODUK ---
         Route::get('/admin/products', [ProductController::class, 'index'])->name('admin.products.index');
         Route::get('/admin/products/create', [ProductController::class, 'create'])->name('admin.products.create');
@@ -146,45 +138,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::patch('/admin/suppliers/{supplier}', [SupplierController::class, 'update'])->name('admin.suppliers.update');
         Route::delete('/admin/suppliers/{supplier}', [SupplierController::class, 'destroy'])->name('admin.suppliers.destroy');
 
-        // --- MENU 5: KELOLA PROMO ---
-        Route::get('/admin/promos', function () {
-            return Inertia::render('Admin/Placeholder', ['title' => 'Kelola Promo']);
-        })->name('admin.promos.index');
-
-        // --- MENU: LAPORAN (REPORTS) ---
-        Route::prefix('/admin/reports')->name('admin.reports.')->group(function () {
-            Route::get('/', [ReportsController::class, 'index'])->name('index');
-            Route::post('/export', [ReportsController::class, 'export'])->name('export');
-        });
-
-        // --- NOTIFICATIONS ---
-        Route::prefix('/admin/notifications')->name('admin.notifications.')->group(function () {
-            Route::post('/{notification}/read', [NotificationController::class, 'markAsRead'])->name('read');
-            Route::post('/read-all', [NotificationController::class, 'markAllAsRead'])->name('read-all');
-        });
-
-        // --- MENU: OUTLETS ---
-        Route::prefix('/admin/outlets')->name('admin.outlets.')->group(function () {
-            Route::get('/', [OutletController::class, 'index'])->name('index');
-            Route::post('/', [OutletController::class, 'store'])->name('store');
-
-            Route::get('/kasir', [OutletKasirController::class, 'index'])->name('kasir');
-            Route::post('/kasir', [OutletKasirController::class, 'store'])->name('kasir.store');
-            Route::put('/kasir/{kasir}', [OutletKasirController::class, 'update'])->name('kasir.update');
-            Route::delete('/kasir/{kasir}', [OutletKasirController::class, 'destroy'])->name('kasir.destroy');
-            Route::patch('/kasir/{kasir}/toggle', [OutletKasirController::class, 'toggleStatus'])->name('kasir.toggle');
-            Route::post('/kasir/{kasir}/reset-password', [OutletKasirController::class, 'resetPassword'])->name('kasir.reset-password');
-            Route::post('/kasir/{kasir}/shifts', [OutletShiftController::class, 'bulkUpdate'])->name('shifts.update');
-
-            Route::get('/target', [OutletTargetController::class, 'index'])->name('target');
-            Route::post('/target', [OutletTargetController::class, 'store'])->name('target.store');
-
-            Route::get('/{outlet}', [OutletController::class, 'show'])->name('detail');
-            Route::put('/{outlet}', [OutletController::class, 'update'])->name('update');
-            Route::delete('/{outlet}', [OutletController::class, 'destroy'])->name('destroy');
-            Route::patch('/{outlet}/toggle', [OutletController::class, 'toggleStatus'])->name('toggle');
-        });
-        // --- SUB-MENU: INVENTORY / STOK ---
+        // --- SUB-MENU: INVENTORY / STOK GUDANG ---
         Route::get('/admin/inventory/gudang', [InventoryGudangController::class, 'index'])->name('admin.inventory.gudang');
         Route::post('/admin/inventory/gudang/penerimaan', [InventoryGudangController::class, 'storePenerimaan'])->name('admin.inventory.gudang.penerimaan');
         Route::patch('/admin/inventory/gudang/penerimaan/{purchaseOrder}/proses', [InventoryGudangController::class, 'prosesPenerimaan'])->name('admin.inventory.gudang.penerimaan.proses');
@@ -201,7 +155,66 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::patch('/admin/inventory/gudang/penerimaan/{purchaseOrder}/batal', [InventoryGudangController::class, 'cancelPurchaseOrder'])->name('admin.inventory.gudang.penerimaan.batal');
         Route::patch('/admin/inventory/gudang/distribusi/{distributionOrder}/batal', [InventoryGudangController::class, 'cancelDistributionOrder'])->name('admin.inventory.gudang.distribusi.batal');
         Route::patch('/admin/inventory/gudang/retur/{supplierReturn}/batal', [InventoryGudangController::class, 'cancelReturSupplier'])->name('admin.inventory.gudang.retur.batal');
+    });
 
+    Route::middleware(['role:admin'])->group(function () {
+
+        // --- MENU 1: DASHBOARD UTAMA ---
+        Route::get('/admin/dashboard', [DashboardController::class, 'index'])->name('admin.dashboard.index');
+        Route::post('/admin/dashboard/export', [DashboardController::class, 'export'])->name('admin.dashboard.export');
+
+        // --- MENU 2: KELOLA STAF & AKUN ---
+        Route::get('/admin/staff', [UserController::class, 'index'])->name('admin.staff.index');
+        Route::post('/admin/cashier', [UserController::class, 'storeCashier'])->name('admin.cashier.store');
+        Route::patch('/admin/user/{user}', [UserController::class, 'updateUser'])->name('admin.user.update');
+        Route::delete('/admin/user/{user}', [UserController::class, 'destroyUser'])->name('admin.user.destroy');
+
+        // --- MENU 5: KELOLA PROMO ---
+        Route::get('/admin/promos', function () {
+            return Inertia::render('Admin/Placeholder', ['title' => 'Kelola Promo']);
+        })->name('admin.promos.index');
+
+        // --- MENU: LAPORAN (REPORTS) ---
+        Route::prefix('/admin/reports')->name('admin.reports.')->group(function () {
+            Route::get('/', [ReportsController::class, 'index'])->name('index');
+            Route::get('/export-pdf', [ReportsController::class, 'exportPdf'])->name('export-pdf');
+        });
+
+        // --- MENU 6: LAPORAN PENJUALAN ---
+        Route::get('/admin/reports/sales', function () {
+            return Inertia::render('Admin/Placeholder', ['title' => 'Laporan Penjualan']);
+        })->name('admin.reports.sales');
+
+        // --- MENU 7: LAPORAN ABSENSI ---
+        Route::get('/admin/reports/attendance', function () {
+            return Inertia::render('Admin/Placeholder', ['title' => 'Laporan Absensi']);
+        })->name('admin.reports.attendance');
+
+        // --- MENU 8: PENGATURAN SISTEM ---
+        // Route::get('/admin/settings', function () {
+        //     return Inertia::render('Admin/Placeholder', ['title' => 'Pengaturan Sistem']);
+        // })->name('admin.settings.index');
+
+        // --- MENU: LOGISTIK / OUTLET (CABANG) ---
+        Route::prefix('/admin/outlets')->name('admin.outlets.')->group(function () {
+            // Daftar outlet
+            Route::get('/', [OutletController::class, 'index'])->name('index');
+            // Buat outlet baru
+            Route::post('/', [OutletController::class, 'store'])->name('store');
+
+            // --- SUB-MENU: KASIR OUTLET ---
+            Route::get('/kasir', [OutletKasirController::class, 'index'])->name('kasir');
+            Route::post('/kasir', [OutletKasirController::class, 'store'])->name('kasir.store');
+            Route::put('/kasir/{user}', [OutletKasirController::class, 'update'])->name('kasir.update');
+            Route::patch('/kasir/{user}/toggle', [OutletKasirController::class, 'toggleStatus'])->name('kasir.toggle');
+
+            // Detail & actions per outlet (pakai slug untuk URL cantik, fallback ke id)
+            Route::get('/{outlet}', [OutletController::class, 'show'])->name('detail');
+            Route::put('/{outlet}', [OutletController::class, 'update'])->name('update');
+            Route::delete('/{outlet}', [OutletController::class, 'destroy'])->name('destroy');
+            Route::patch('/{outlet}/toggle', [OutletController::class, 'toggleStatus'])->name('toggle');
+        });
+        // --- SUB-MENU: INVENTORY / STOK ---
         Route::get('/admin/inventory/central', function () {
             return Inertia::render('Admin/Placeholder', ['title' => 'Stok Barang Pusat']);
         })->name('admin.inventory.central');
