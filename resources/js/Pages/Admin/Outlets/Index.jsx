@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Head, Link, router } from '@inertiajs/react';
+import { Head, Link, router, usePage } from '@inertiajs/react';
 import toast from 'react-hot-toast';
 import { Store, Plus, ChevronRight } from 'lucide-react';
 import AdminLayout from '@/Layouts/AdminLayout';
